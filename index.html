@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sabor Urbano | Carta Digital & Pedidos QR - TapGo</title>
+  <title>Sabor Urbano | Plataforma Restaurante - TapGo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,9 +25,9 @@
 </head>
 <body class="min-h-screen pb-24 selection:bg-orange-500 selection:text-white">
 
-  <!-- HEADER PRINCIPAL -->
+  <!-- HEADER PRINCIPAL ADAPTATIVO POR ROL -->
   <header class="sticky top-0 z-40 bg-[#0d0d0d]/95 backdrop-blur-md border-b border-zinc-800 px-4 py-3">
-    <div class="max-w-3xl mx-auto flex items-center justify-between">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-orange-500/20">
           SU
@@ -38,47 +38,54 @@
             <span id="badgeEstado" class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
               Abierto
             </span>
+            <span id="badgeRolActual" class="hidden px-2 py-0.5 text-[10px] font-extrabold uppercase rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/40">
+              ROL
+            </span>
           </div>
-          <p class="text-[11px] text-zinc-400">Carta Digital Inteligente • Powered by <span class="text-orange-400 font-semibold">TapGo</span></p>
+          <p class="text-[11px] text-zinc-400">Sistema Integral • Powered by <span class="text-orange-400 font-semibold">TapGo</span></p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="abrirModalBilletera()" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:border-orange-500 text-xs font-semibold flex items-center gap-1.5 transition">
+        <button id="btnHeaderBilletera" onclick="abrirModalBilletera()" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:border-orange-500 text-xs font-semibold flex items-center gap-1.5 transition">
           <span>💳</span>
           <span id="btnBilleteraTexto">Billetera</span>
         </button>
-        <button onclick="toggleVistaAdmin()" id="btnAdminToggle" class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition" title="Panel Cocina / Caja">
-          ⚙️
+
+        <button onclick="abrirSelectorRoles()" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white text-xs font-bold transition" title="Cambiar Pantalla / Rol">
+          🔐 Accesos
         </button>
       </div>
     </div>
   </header>
 
-  <!-- VISTA CLIENTE -->
+  <!-- ==========================================
+       1. PANTALLA CLIENTE
+       ========================================== -->
   <main id="vistaCliente" class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
 
-    <!-- SELECTOR DE MODALIDAD Y MESA -->
+    <!-- SELECTOR DE MODALIDAD: EN MESA / PARA LLEVAR / DOMICILIO -->
     <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">¿Dónde vas a disfrutar tu pedido?</span>
-        <span id="estadoMesaActual" class="text-xs font-semibold text-orange-400">Selecciona mesa o llevar</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">¿Cómo deseas tu pedido?</span>
+        <span id="estadoMesaActual" class="text-xs font-semibold text-orange-400">Elige tu mesa</span>
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
-        <button id="btnTipoMesa" onclick="seleccionarTipoEntrega('mesa')" class="py-2.5 px-3 rounded-xl font-bold text-sm border transition flex items-center justify-center gap-2 bg-orange-500 text-white border-orange-500">
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btnTipoMesa" onclick="seleccionarTipoEntrega('mesa')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-orange-500 text-white border-orange-500">
           🍽️ En Mesa
         </button>
-        <button id="btnTipoLlevar" onclick="seleccionarTipoEntrega('llevar')" class="py-2.5 px-3 rounded-xl font-bold text-sm border transition flex items-center justify-center gap-2 bg-zinc-950 text-zinc-400 border-zinc-800">
-          🛍️ Para Llevar
+        <button id="btnTipoLlevar" onclick="seleccionarTipoEntrega('llevar')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-zinc-950 text-zinc-400 border-zinc-800">
+          🛍️ Llevar
+        </button>
+        <button id="btnTipoDomicilio" onclick="seleccionarTipoEntrega('domicilio')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-zinc-950 text-zinc-400 border-zinc-800">
+          🛵 Domicilio
         </button>
       </div>
 
       <!-- Selector rápido de mesas -->
       <div id="contenedorMesas" class="pt-1 space-y-2">
-        <div id="listaMesasCliente" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          <!-- Se llena dinámicamente -->
-        </div>
+        <div id="listaMesasCliente" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
         <!-- Acciones rápidas de mesa -->
         <div id="accionesMesaRapida" class="hidden grid-cols-2 gap-2 pt-2 border-t border-zinc-800">
@@ -90,12 +97,15 @@
           </button>
         </div>
       </div>
+
+      <!-- Aviso rápido de domicilio -->
+      <div id="contenedorInfoDomicilio" class="hidden pt-1 text-xs text-zinc-400 bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-2.5">
+        🛵 Entrega a domicilio en Fusagasugá. Te pediremos tu dirección y WhatsApp al confirmar el carrito.
+      </div>
     </section>
 
     <!-- FILTRO DE CATEGORÍAS -->
-    <nav id="tabsCategorias" class="flex gap-2 overflow-x-auto no-scrollbar py-1">
-      <!-- Categorías dinámicas -->
-    </nav>
+    <nav id="tabsCategorias" class="flex gap-2 overflow-x-auto no-scrollbar py-1"></nav>
 
     <!-- LISTADO DE PLATOS -->
     <section id="gridPlatos" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -105,7 +115,7 @@
     <!-- SEGUIMIENTO DE PEDIDO ACTIVO DEL CLIENTE -->
     <section id="bannerPedidoActivo" class="hidden bg-zinc-900 border-2 border-orange-500/60 rounded-2xl p-4 space-y-2 animate-alert">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-extrabold uppercase text-orange-400">🔥 Tu pedido en curso</span>
+        <span class="text-xs font-extrabold uppercase text-orange-400">🔥 Estado de tu pedido</span>
         <span id="codigoPedidoActivo" class="text-xs font-mono bg-zinc-800 px-2 py-0.5 rounded text-white">#0000</span>
       </div>
       <p id="estadoPedidoActivoTexto" class="text-sm font-bold text-white">Recibido en cocina...</p>
@@ -114,86 +124,111 @@
 
   </main>
 
-  <!-- VISTA ADMINISTRACIÓN / COCINA KDS -->
-  <main id="vistaAdmin" class="hidden max-w-4xl mx-auto px-4 pt-4 space-y-6">
-    
-    <!-- Barra superior Admin -->
+  <!-- ==========================================
+       2. PANTALLA COCINA (KDS + CONTROL DE AGOTADOS)
+       ========================================== -->
+  <main id="vistaCocina" class="hidden max-w-5xl mx-auto px-4 pt-4 space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
       <div>
-        <h2 class="font-extrabold text-lg text-white">Panel Cocina & Caja (KDS)</h2>
-        <p class="text-xs text-zinc-400">Gestión en tiempo real • Sabor Urbano</p>
+        <h2 class="font-extrabold text-lg text-white flex items-center gap-2">🍳 Pantalla de Cocina (KDS)</h2>
+        <p class="text-xs text-zinc-400">Comandas en tiempo real y control inmediato de agotados</p>
+      </div>
+      <span id="contadorComandasCocina" class="px-3 py-1.5 rounded-xl bg-orange-500/20 text-orange-400 font-extrabold text-xs border border-orange-500/30">
+        0 activas
+      </span>
+    </div>
+
+    <!-- Alertas de Mesas en Salón -->
+    <div id="panelAlertasMesasCocina" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+    <!-- Pestañas Cocina: Comandas vs Agotados -->
+    <div class="flex gap-2 border-b border-zinc-800 pb-2">
+      <button onclick="cambiarTabCocina('comandas')" id="tabCocinaComandas" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white">
+        🔥 Comandas Activas
+      </button>
+      <button onclick="cambiarTabCocina('agotados')" id="tabCocinaAgotados" class="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400">
+        🚫 Marcar Agotados
+      </button>
+    </div>
+
+    <!-- SUB-VISTA COCINA 1: COMANDAS -->
+    <section id="subVistaCocinaComandas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- SUB-VISTA COCINA 2: AGOTADOS GRANULARES -->
+    <section id="subVistaCocinaAgotados" class="hidden space-y-3">
+      <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-400">
+        ⚡ Toca cualquier plato o ingrediente (ej. <span class="text-orange-400 font-semibold">Frijol</span>, <span class="text-orange-400 font-semibold">Sopa del día</span>) para agotarlo al instante en la carta de los clientes.
+      </div>
+      <div id="listaCocinaAgotados" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- ==========================================
+       3. PANTALLA DOMICILIARIO (RUTA & ENTREGAS)
+       ========================================== -->
+  <main id="vistaDomiciliario" class="hidden max-w-3xl mx-auto px-4 pt-4 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
+      <div>
+        <h2 class="font-extrabold text-lg text-white flex items-center gap-2">🛵 Panel Domiciliario</h2>
+        <p class="text-xs text-zinc-400">Pedidos listos en cocina y entregas en ruta</p>
+      </div>
+      <span id="contadorDomicilios" class="px-3 py-1.5 rounded-xl bg-blue-500/20 text-blue-300 font-extrabold text-xs border border-blue-500/30">
+        0 domicilios activos
+      </span>
+    </div>
+
+    <section id="listaPedidosDomiciliario" class="space-y-3.5"></section>
+  </main>
+
+  <!-- ==========================================
+       4. PANTALLA ADMIN / DUEÑO (CAJA + EDICIÓN DIARIA DE MENÚ)
+       ========================================== -->
+  <main id="vistaAdmin" class="hidden max-w-4xl mx-auto px-4 pt-4 space-y-6">
+    
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
+      <div>
+        <h2 class="font-extrabold text-lg text-white">👑 Panel Administración General</h2>
+        <p class="text-xs text-zinc-400">Reportes de Caja, Edición Diaria de Menú y Enlaces</p>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="toggleEstadoRestaurante()" id="btnToggleAbierto" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">
           Local: ABIERTO
         </button>
-        <button onclick="toggleVistaAdmin()" class="px-3 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-200 hover:bg-zinc-700">
-          Volver a Carta
-        </button>
       </div>
-    </div>
-
-    <!-- Alertas de Mesas (Llamando mesero / Pidiendo cuenta) -->
-    <div id="panelAlertasMesas" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-      <!-- Mesas en tiempo real -->
     </div>
 
     <!-- Tabs Admin -->
-    <div class="flex gap-2 border-b border-zinc-800 pb-2">
-      <button onclick="cambiarTabAdmin('comandas')" id="tabAdminComandas" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white">
-        🍳 Comandas Cocina
+    <div class="flex gap-2 overflow-x-auto no-scrollbar border-b border-zinc-800 pb-2">
+      <button onclick="cambiarTabAdmin('caja')" id="tabAdminCaja" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white">
+        💰 Caja & Reportes
       </button>
-      <button onclick="cambiarTabAdmin('menu')" id="tabAdminMenu" class="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400">
-        📋 Platos & Agotados
+      <button onclick="cambiarTabAdmin('menu')" id="tabAdminMenu" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400">
+        📋 Platos & Menú del Día
       </button>
-      <button onclick="cambiarTabAdmin('caja')" id="tabAdminCaja" class="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400">
-        💰 Caja & Recargas
+      <button onclick="cambiarTabAdmin('pedidos')" id="tabAdminPedidos" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400">
+        📦 Historial Pedidos
+      </button>
+      <button onclick="cambiarTabAdmin('enlaces')" id="tabAdminEnlaces" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400">
+        🔗 Links por Pantalla
       </button>
     </div>
 
-    <!-- SUB-VISTA 1: COMANDAS EN TIEMPO REAL -->
-    <section id="subVistaComandas" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- Tarjetas de pedidos -->
-    </section>
-
-    <!-- SUB-VISTA 2: GESTIÓN DE PLATOS Y AGOTADOS -->
-    <section id="subVistaMenu" class="hidden space-y-4">
-      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
-        <h3 class="font-bold text-sm text-orange-400">+ Agregar Nuevo Plato al Menú</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="nuevoPlatoNombre" type="text" placeholder="Nombre del plato" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
-          <select id="nuevoPlatoCat" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white">
-            <option value="Ejecutivos">Ejecutivos</option>
-            <option value="A la Carta">A la Carta</option>
-            <option value="Rápidas">Rápidas</option>
-            <option value="Bebidas">Bebidas</option>
-            <option value="Adiciones">Adiciones</option>
-          </select>
-          <input id="nuevoPlatoPrecio" type="number" placeholder="Precio (ej. 18000)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+    <!-- SUB-VISTA ADMIN 1: CAJA POR DÍA, SEMANA, MES, AÑO Y RECARGAS -->
+    <section id="subVistaCaja" class="space-y-4">
+      
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 p-3 rounded-2xl">
+        <span class="text-xs font-bold text-zinc-400 pl-1">📊 Ver ventas de:</span>
+        <div class="flex gap-1.5">
+          <button onclick="cambiarPeriodoCaja('dia')" id="btnPeriodoDia" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white transition">Hoy</button>
+          <button onclick="cambiarPeriodoCaja('semana')" id="btnPeriodoSemana" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition">Semana</button>
+          <button onclick="cambiarPeriodoCaja('mes')" id="btnPeriodoMes" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition">Mes</button>
+          <button onclick="cambiarPeriodoCaja('anio')" id="btnPeriodoAnio" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition">Año</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="nuevoPlatoDesc" type="text" placeholder="Descripción corta" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
-          <input id="nuevoPlatoOpciones" type="text" placeholder="Opciones (ej: Principio: Frijol, Lenteja | Sopa: Sí, No)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
-        </div>
-        <button onclick="crearNuevoPlato()" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 font-bold text-sm text-white transition">
-          Guardar Plato en Carta
-        </button>
       </div>
 
-      <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-400">
-        💡 <strong class="text-white">Control granular de agotados:</strong> Puedes apagar todo el plato o tocar cualquier ingrediente/opción interna (ej. <span class="text-orange-400">Frijol</span>) para agotarlo sin afectar el resto del menú.
-      </div>
-
-      <div id="listaAdminPlatos" class="space-y-3">
-        <!-- Lista con switch disponible/agotado del plato y de cada sub-opción -->
-      </div>
-    </section>
-
-    <!-- SUB-VISTA 3: CAJA Y RECARGAS BILLETERA -->
-    <section id="subVistaCaja" class="hidden space-y-4">
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-2xl">
-          <p class="text-[11px] text-zinc-400">Ventas Totales Hoy</p>
+          <p id="labelPeriodoVentas" class="text-[11px] text-zinc-400">Ventas Hoy (0 ped.)</p>
           <p id="kpiTotalVentas" class="text-lg font-extrabold text-white mt-1">$0</p>
         </div>
         <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-2xl">
@@ -217,7 +252,7 @@
             Activo
           </button>
         </div>
-        <p class="text-xs text-zinc-400">Cuando está activo, los pedidos en efectivo o Nequi requieren confirmación manual de pago antes de cerrar la comanda.</p>
+        <p class="text-xs text-zinc-400">Exige confirmar recaudo en efectivo o Nequi antes de cerrar cualquier pedido.</p>
       </div>
 
       <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
@@ -228,9 +263,59 @@
       </div>
     </section>
 
+    <!-- SUB-VISTA ADMIN 2: GESTIÓN DE PLATOS, BORRADORES Y EDICIÓN DIARIA -->
+    <section id="subVistaMenu" class="hidden space-y-4">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <h3 class="font-bold text-sm text-orange-400">+ Crear Nuevo Plato (Borrador o Publicado)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="nuevoPlatoNombre" type="text" placeholder="Nombre del plato" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+          <select id="nuevoPlatoCat" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white">
+            <option value="Ejecutivos">Ejecutivos</option>
+            <option value="A la Carta">A la Carta</option>
+            <option value="Rápidas">Rápidas</option>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Adiciones">Adiciones</option>
+          </select>
+          <input id="nuevoPlatoPrecio" type="number" placeholder="Precio (ej. 18000)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="nuevoPlatoDesc" type="text" placeholder="Descripción corta" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="nuevoPlatoOpciones" type="text" placeholder="Opciones (ej: Principio: Frijol, Lenteja | Sopa: Sí, No)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button onclick="crearNuevoPlato(false)" class="py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 font-bold text-xs sm:text-sm text-zinc-200 transition">
+            🙈 Guardar como Borrador (Oculto)
+          </button>
+          <button onclick="crearNuevoPlato(true)" class="py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 font-bold text-xs sm:text-sm text-white transition">
+            👁️ Publicar en Carta Ahora
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-400">
+        💡 <strong class="text-white">Edición diaria:</strong> Usa <strong class="text-orange-400">✏️ Editar</strong> para cambiar las proteínas, sopas o principios de hoy sin crear un plato nuevo, o cámbialo a <strong class="text-zinc-200">Oculto</strong> mientras lo preparas antes de abrir.
+      </div>
+
+      <div id="listaAdminPlatos" class="space-y-3"></div>
+    </section>
+
+    <!-- SUB-VISTA ADMIN 3: HISTORIAL GENERAL DE PEDIDOS -->
+    <section id="subVistaPedidos" class="hidden space-y-3">
+      <div id="listaHistorialAdmin" class="space-y-2.5"></div>
+    </section>
+
+    <!-- SUB-VISTA ADMIN 4: ENLACES DIRECTOS POR PANTALLA -->
+    <section id="subVistaEnlaces" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-4">
+      <div>
+        <h3 class="font-bold text-sm text-white">Enlaces Directos por Rol (Misma URL Base)</h3>
+        <p class="text-xs text-zinc-400 mt-1">Comparte cada enlace en el dispositivo correspondiente o genera su QR:</p>
+      </div>
+      <div id="contenedorLinksRoles" class="space-y-3"></div>
+    </section>
+
   </main>
 
-  <!-- BOTÓN FLOTANTE CARRITO -->
+  <!-- BOTÓN FLOTANTE CARRITO (SOLO CLIENTE) -->
   <div id="barraCarrito" class="hidden fixed bottom-4 left-0 right-0 z-40 px-4">
     <div class="max-w-3xl mx-auto">
       <button onclick="abrirModalCarrito()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 text-white font-extrabold text-sm shadow-2xl shadow-orange-500/30 flex items-center justify-between">
@@ -243,7 +328,61 @@
     </div>
   </div>
 
-  <!-- MODAL PERSONALIZAR PLATO (SOPORTA MÚLTIPLES GRUPOS Y SUB-AGOTADOS) -->
+  <!-- MODAL EDITAR PLATO DIARIO (ADMIN) -->
+  <div id="modalEditarPlato" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-zinc-800 pb-3">
+        <h3 class="font-extrabold text-base text-white">✏️ Editar Plato / Menú del Día</h3>
+        <button onclick="cerrarModal('modalEditarPlato')" class="text-zinc-400 hover:text-white text-xl">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] font-bold uppercase text-zinc-400">Nombre del plato:</label>
+          <input id="editPlatoNombre" type="text" class="mt-1 w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] font-bold uppercase text-zinc-400">Categoría:</label>
+            <select id="editPlatoCat" class="mt-1 w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white">
+              <option value="Ejecutivos">Ejecutivos</option>
+              <option value="A la Carta">A la Carta</option>
+              <option value="Rápidas">Rápidas</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Adiciones">Adiciones</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold uppercase text-zinc-400">Precio ($):</label>
+            <input id="editPlatoPrecio" type="number" class="mt-1 w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold uppercase text-zinc-400">Descripción:</label>
+          <input id="editPlatoDesc" type="text" class="mt-1 w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold uppercase text-orange-400">Opciones del día (separa grupos con | ):</label>
+          <textarea id="editPlatoOpciones" rows="3" placeholder="Ej: Proteína: Sobrebarriga, Pechuga, Cerdo | Entrada: Ajiaco, Fruta | Principio: Frijol, Lenteja" class="mt-1 w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white leading-relaxed"></textarea>
+          <p class="text-[10px] text-zinc-500 mt-1">Al guardar cambios se limpia la lista de agotados anteriores para iniciar el nuevo día.</p>
+        </div>
+
+        <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+          <span class="text-xs font-bold text-white">Visible para clientes en carta</span>
+          <input id="editPlatoVisible" type="checkbox" class="w-4 h-4 accent-orange-500" />
+        </div>
+
+        <button onclick="guardarEdicionPlato()" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 font-extrabold text-sm text-white transition">
+          💾 Guardar Cambios del Día
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PERSONALIZAR PLATO (CLIENTE) -->
   <div id="modalPlato" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-start">
@@ -254,16 +393,11 @@
         <button onclick="cerrarModal('modalPlato')" class="text-zinc-400 hover:text-white text-xl">✕</button>
       </div>
       <p id="modalPlatoDesc" class="text-xs text-zinc-400"></p>
-
-      <div id="modalPlatoOpcionesBox" class="space-y-3">
-        <!-- Grupos de opciones dinámicos -->
-      </div>
-
+      <div id="modalPlatoOpcionesBox" class="space-y-3"></div>
       <div class="space-y-1">
         <label class="text-xs font-bold uppercase text-zinc-400">Nota para cocina (opcional):</label>
         <input id="modalPlatoNota" type="text" placeholder="Ej: Sin cebolla, salsa aparte..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white" />
       </div>
-
       <button onclick="confirmarAgregarPlato()" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 font-extrabold text-sm text-white transition">
         Agregar al Pedido
       </button>
@@ -281,7 +415,13 @@
       <div id="listaItemsCarrito" class="space-y-2.5"></div>
 
       <div class="border-t border-zinc-800 pt-3 space-y-3">
-        <input id="clienteNombreInput" type="text" placeholder="Tu nombre (para llamar tu orden)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white" />
+        <input id="clienteNombreInput" type="text" placeholder="Tu nombre completo" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white" />
+
+        <div id="camposDomicilioCheckout" class="hidden space-y-2.5 bg-zinc-950/70 border border-zinc-800 p-3 rounded-2xl">
+          <p class="text-[11px] font-bold uppercase text-orange-400">🛵 Datos de entrega a domicilio</p>
+          <input id="clienteDireccionInput" type="text" placeholder="Dirección exacta y barrio (ej: Cra 6 # 8-20 Centro)" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="clienteTelefonoInput" type="tel" placeholder="Celular / WhatsApp de contacto" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
 
         <div class="space-y-1.5">
           <label class="text-xs font-bold uppercase text-zinc-400">Método de Pago:</label>
@@ -295,7 +435,7 @@
         <div id="infoNequiBox" class="hidden bg-purple-950/30 border border-purple-500/30 rounded-xl p-3 text-xs space-y-1">
           <p class="text-purple-300 font-bold">Transfiere a Nequi o Llave Bre-B:</p>
           <p class="text-white font-mono text-sm" id="textoNequiConfig">3174919539 • @3174919539</p>
-          <p class="text-zinc-400 text-[11px]">Muestra el comprobante al mesero o en barra.</p>
+          <p class="text-zinc-400 text-[11px]">Muestra el comprobante al mesero, en barra o al domiciliario.</p>
         </div>
 
         <div class="flex justify-between items-center text-base font-extrabold pt-2">
@@ -319,7 +459,7 @@
       </div>
 
       <div id="billeteraLoginBox" class="space-y-3">
-        <p class="text-xs text-zinc-400">Ingresa tu celular para ver tu saldo prepago y tus sellos de almuerzo gratis (Demo: <span class="text-orange-400 font-mono">3174919539</span> / PIN <span class="text-orange-400 font-mono">1234</span>).</p>
+        <p class="text-xs text-zinc-400">Ingresa tu celular para ver tu saldo prepago y tus sellos (Demo: <span class="text-orange-400 font-mono">3174919539</span> / PIN <span class="text-orange-400 font-mono">1234</span>).</p>
         <input id="billeteraTelInput" type="tel" value="3174919539" placeholder="Número de celular" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white" />
         <input id="billeteraPinInput" type="password" value="1234" placeholder="PIN de 4 dígitos" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white" />
         <button onclick="ingresarBilletera()" class="w-full py-3 rounded-xl bg-orange-500 font-bold text-sm text-white">Ingresar / Registrarme</button>
@@ -355,15 +495,41 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN ADMIN -->
-  <div id="modalLoginAdmin" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-xs p-5 space-y-4 text-center">
-      <h3 class="font-extrabold text-base text-white">Acceso Cocina & Caja</h3>
-      <p class="text-xs text-zinc-400">Ingresa el PIN de administrador (Demo: 1234)</p>
-      <input id="adminPinInput" type="password" placeholder="••••" class="w-full text-center tracking-widest bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-lg text-white" />
-      <div class="flex gap-2">
-        <button onclick="cerrarModal('modalLoginAdmin')" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-xs font-bold text-zinc-300">Cancelar</button>
-        <button onclick="verificarAdmin()" class="flex-1 py-2.5 rounded-xl bg-orange-500 text-xs font-bold text-white">Entrar</button>
+  <!-- MODAL SELECTOR DE PANTALLAS / ROLES -->
+  <div id="modalSelectorRoles" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base text-white">Cambiar Pantalla Operativa</h3>
+        <button onclick="cerrarModal('modalSelectorRoles')" class="text-zinc-400 hover:text-white text-xl">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="cambiarRol('cliente')" class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 hover:border-orange-500 text-left space-y-1">
+          <p class="text-base">🍽️</p>
+          <p class="text-xs font-bold text-white">Cliente</p>
+          <p class="text-[10px] text-zinc-400">Acceso libre</p>
+        </button>
+        <button onclick="solicitarPinRol('cocina')" class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 hover:border-orange-500 text-left space-y-1">
+          <p class="text-base">🍳</p>
+          <p class="text-xs font-bold text-white">Cocina KDS</p>
+          <p class="text-[10px] text-zinc-400">PIN: 1111</p>
+        </button>
+        <button onclick="solicitarPinRol('domiciliario')" class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 hover:border-orange-500 text-left space-y-1">
+          <p class="text-base">🛵</p>
+          <p class="text-xs font-bold text-white">Domiciliario</p>
+          <p class="text-[10px] text-zinc-400">PIN: 2222</p>
+        </button>
+        <button onclick="solicitarPinRol('admin')" class="p-3 rounded-2xl bg-zinc-950 border border-zinc-800 hover:border-orange-500 text-left space-y-1">
+          <p class="text-base">👑</p>
+          <p class="text-xs font-bold text-white">Admin / Caja</p>
+          <p class="text-[10px] text-zinc-400">PIN: 1234</p>
+        </button>
+      </div>
+
+      <div id="boxPinRol" class="hidden pt-2 border-t border-zinc-800 space-y-2">
+        <p id="labelPinRol" class="text-xs font-bold text-orange-400 text-center">Ingresa PIN</p>
+        <input id="inputPinRol" type="password" placeholder="••••" class="w-full text-center tracking-widest bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-lg text-white" />
+        <button onclick="confirmarPinRol()" class="w-full py-2.5 rounded-xl bg-orange-500 text-xs font-bold text-white">Ingresar a Pantalla</button>
       </div>
     </div>
   </div>
@@ -376,6 +542,12 @@
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiY3Bzemx0YmNxZHNmcXB0a2pmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNzk5MTMsImV4cCI6MjExMjc1NTkxM30.HQkK5sBxaT9VsVZrn6THHuZ3sonboO7rREIpSKO8X9Y';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const PINS_ROL = {
+      cocina: '1111',
+      domiciliario: '2222',
+      admin: '1234'
+    };
+
     // Estado Global
     let configRestaurante = { nombre: 'Sabor Urbano', abierto: true, control_estricto_caja: true, nequi_numero: '3174919539', llave_breb: '@3174919539', meta_sellos: 7 };
     let platos = [];
@@ -386,22 +558,135 @@
     let mesaSeleccionada = null;
     let carrito = [];
     let platoEnModal = null;
+    let platoEditandoId = null;
     let seleccionesPorGrupo = {};
     let metodoPagoSeleccionado = 'efectivo';
     let clienteBilleteraActivo = null;
-    let adminAutenticado = false;
+    let rolActivo = 'cliente';
+    let rolPendienteAuth = null;
+    let periodoCajaActivo = 'dia';
     let pedidoActivoId = localStorage.getItem('tapgo_rest_pedido_activo') || null;
 
-    // Formato moneda COP
     const cop = (valor) => '$' + Number(valor || 0).toLocaleString('es-CO');
 
     // Inicialización
     async function iniciarApp() {
+      const params = new URLSearchParams(window.location.search);
+      const rolUrl = params.get('rol');
+
       await Promise.all([cargarConfig(), cargarMesas(), cargarPlatos(), cargarPedidos()]);
       suscribirTiempoReal();
+      renderLinksRoles();
+
+      if (rolUrl && ['cocina', 'domiciliario', 'admin'].includes(rolUrl)) {
+        solicitarPinRol(rolUrl);
+      } else {
+        cambiarRol('cliente');
+      }
+
       if (pedidoActivoId) verificarPedidoActivo();
     }
 
+    // ==========================================
+    // GESTIÓN DE PANTALLAS INDEPENDIENTES
+    // ==========================================
+    function abrirSelectorRoles() {
+      document.getElementById('boxPinRol').classList.add('hidden');
+      document.getElementById('inputPinRol').value = '';
+      document.getElementById('modalSelectorRoles').classList.remove('hidden');
+    }
+
+    function solicitarPinRol(rol) {
+      rolPendienteAuth = rol;
+      const nombres = { cocina: 'Cocina KDS (PIN: 1111)', domiciliario: 'Domiciliario (PIN: 2222)', admin: 'Admin / Caja (PIN: 1234)' };
+      document.getElementById('labelPinRol').textContent = nombres[rol] || 'Ingresa PIN';
+      document.getElementById('boxPinRol').classList.remove('hidden');
+      document.getElementById('inputPinRol').value = '';
+      document.getElementById('modalSelectorRoles').classList.remove('hidden');
+      setTimeout(() => document.getElementById('inputPinRol').focus(), 100);
+    }
+
+    function confirmarPinRol() {
+      const pin = document.getElementById('inputPinRol').value.trim();
+      if (rolPendienteAuth && pin === PINS_ROL[rolPendienteAuth]) {
+        cerrarModal('modalSelectorRoles');
+        cambiarRol(rolPendienteAuth);
+      } else {
+        alert('PIN incorrecto para esta pantalla.');
+      }
+    }
+
+    function cambiarRol(nuevoRol) {
+      rolActivo = nuevoRol;
+      cerrarModal('modalSelectorRoles');
+
+      ['vistaCliente', 'vistaCocina', 'vistaDomiciliario', 'vistaAdmin'].forEach(v => {
+        document.getElementById(v).classList.add('hidden');
+      });
+
+      const badgeRol = document.getElementById('badgeRolActual');
+      const btnBilletera = document.getElementById('btnHeaderBilletera');
+      const barraCarrito = document.getElementById('barraCarrito');
+
+      if (nuevoRol === 'cliente') {
+        document.getElementById('vistaCliente').classList.remove('hidden');
+        badgeRol.classList.add('hidden');
+        btnBilletera.classList.remove('hidden');
+        actualizarBarraCarrito();
+      } else {
+        badgeRol.classList.remove('hidden');
+        btnBilletera.classList.add('hidden');
+        barraCarrito.classList.add('hidden');
+
+        if (nuevoRol === 'cocina') {
+          badgeRol.textContent = 'COCINA';
+          document.getElementById('vistaCocina').classList.remove('hidden');
+          cargarMesas();
+          cargarPlatos();
+          cargarPedidos();
+        } else if (nuevoRol === 'domiciliario') {
+          badgeRol.textContent = 'DOMICILIARIO';
+          document.getElementById('vistaDomiciliario').classList.remove('hidden');
+          cargarPedidos();
+        } else if (nuevoRol === 'admin') {
+          badgeRol.textContent = 'ADMIN';
+          document.getElementById('vistaAdmin').classList.remove('hidden');
+          cargarPlatos();
+          cargarPedidos();
+          cargarRecargasAdmin();
+        }
+      }
+    }
+
+    function renderLinksRoles() {
+      const base = window.location.origin + window.location.pathname;
+      const roles = [
+        { nombre: '🍽️ Pantalla Cliente (QR Mesas / Catálogo)', url: base },
+        { nombre: '🍳 Pantalla Cocina KDS + Agotados (PIN 1111)', url: `${base}?rol=cocina` },
+        { nombre: '🛵 Pantalla Domiciliario (PIN 2222)', url: `${base}?rol=domiciliario` },
+        { nombre: '👑 Pantalla Admin / Caja (PIN 1234)', url: `${base}?rol=admin` }
+      ];
+      document.getElementById('contenedorLinksRoles').innerHTML = roles.map(r => `
+        <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl flex items-center justify-between gap-2">
+          <div class="overflow-hidden">
+            <p class="text-xs font-bold text-white">${r.nombre}</p>
+            <p class="text-[11px] text-orange-400 font-mono truncate">${r.url}</p>
+          </div>
+          <button onclick="copiarTexto('${r.url}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-orange-500 text-xs font-bold text-white transition">
+            Copiar
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function copiarTexto(txt) {
+      navigator.clipboard.writeText(txt);
+      alert('Enlace copiado al portapapeles:\n' + txt);
+    }
+
+    // ==========================================
+    // CARGA DE DATOS SUPABASE
+    // ==========================================
     async function cargarConfig() {
       const { data } = await db.from('restaurante_config').select('*').eq('id', 1).single();
       if (data) {
@@ -421,8 +706,7 @@
           btnAdmin.textContent = 'Local: CERRADO';
           btnAdmin.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-red-600 text-white';
         }
-        const btnEstricto = document.getElementById('btnControlEstricto');
-        btnEstricto.textContent = data.control_estricto_caja ? 'Activo' : 'Desactivado';
+        document.getElementById('btnControlEstricto').textContent = data.control_estricto_caja ? 'Activo' : 'Desactivado';
       }
     }
 
@@ -431,7 +715,7 @@
       if (data) {
         mesas = data;
         renderMesasCliente();
-        renderMesasAdmin();
+        renderMesasCocina();
       }
     }
 
@@ -441,23 +725,25 @@
         platos = data;
         renderCategorias();
         renderPlatosCliente();
+        renderPlatosCocinaAgotados();
         renderPlatosAdmin();
       }
     }
 
     async function cargarPedidos() {
-      const { data } = await db.from('pedidos').select('*').order('creado_en', { ascending: false }).limit(50);
+      const { data } = await db.from('pedidos').select('*').order('creado_en', { ascending: false }).limit(500);
       if (data) {
         pedidos = data;
-        renderComandasAdmin();
+        renderComandasCocina();
+        renderPedidosDomiciliario();
+        renderHistorialAdmin();
         calcularKPIsCaja();
         if (pedidoActivoId) verificarPedidoActivo();
       }
     }
 
-    // Suscripción en Tiempo Real
     function suscribirTiempoReal() {
-      db.channel('cambios-restaurante')
+      db.channel('cambios-restaurante-roles')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, () => cargarPedidos())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'mesas' }, () => cargarMesas())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'platos' }, () => cargarPlatos())
@@ -467,24 +753,30 @@
     }
 
     // ==========================================
-    // LÓGICA CLIENTE
+    // 1. LÓGICA CLIENTE
     // ==========================================
     function seleccionarTipoEntrega(tipo) {
       tipoEntrega = tipo;
       const btnMesa = document.getElementById('btnTipoMesa');
       const btnLlevar = document.getElementById('btnTipoLlevar');
-      const contMesas = document.getElementById('contenedorMesas');
+      const btnDom = document.getElementById('btnTipoDomicilio');
+
+      [btnMesa, btnLlevar, btnDom].forEach(b => {
+        b.className = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-zinc-950 text-zinc-400 border-zinc-800';
+      });
+
+      document.getElementById('contenedorMesas').classList.toggle('hidden', tipo !== 'mesa');
+      document.getElementById('contenedorInfoDomicilio').classList.toggle('hidden', tipo !== 'domicilio');
 
       if (tipo === 'mesa') {
-        btnMesa.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border transition flex items-center justify-center gap-2 bg-orange-500 text-white border-orange-500';
-        btnLlevar.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border transition flex items-center justify-center gap-2 bg-zinc-950 text-zinc-400 border-zinc-800';
-        contMesas.classList.remove('hidden');
+        btnMesa.className = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-orange-500 text-white border-orange-500';
         document.getElementById('estadoMesaActual').textContent = mesaSeleccionada ? `Mesa ${mesaSeleccionada}` : 'Elige tu mesa';
+      } else if (tipo === 'llevar') {
+        btnLlevar.className = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-orange-500 text-white border-orange-500';
+        document.getElementById('estadoMesaActual').textContent = 'Recoger en barra';
       } else {
-        btnLlevar.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border transition flex items-center justify-center gap-2 bg-orange-500 text-white border-orange-500';
-        btnMesa.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border transition flex items-center justify-center gap-2 bg-zinc-950 text-zinc-400 border-zinc-800';
-        contMesas.classList.add('hidden');
-        document.getElementById('estadoMesaActual').textContent = 'Pedido Para Llevar';
+        btnDom.className = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 bg-orange-500 text-white border-orange-500';
+        document.getElementById('estadoMesaActual').textContent = 'Envío a domicilio';
       }
     }
 
@@ -517,7 +809,8 @@
     }
 
     function renderCategorias() {
-      const cats = ['Todos', ...new Set(platos.map(p => p.categoria))];
+      const visibles = platos.filter(p => p.disponible);
+      const cats = ['Todos', ...new Set(visibles.map(p => p.categoria))];
       const nav = document.getElementById('tabsCategorias');
       nav.innerHTML = cats.map(c => `
         <button onclick="filtrarCategoria('${c}')" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${categoriaActiva === c ? 'bg-white text-black' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}">
@@ -563,7 +856,6 @@
       }).join('');
     }
 
-    // Parseo inteligente de opciones (soporta 1 grupo simple o múltiples grupos "Grupo: op1, op2")
     function parsearGruposOpciones(ops) {
       if (!Array.isArray(ops) || ops.length === 0) return [];
       const tieneGrupos = ops.some(item => typeof item === 'string' && item.includes(':'));
@@ -597,7 +889,6 @@
       if (grupos.length > 0) {
         boxOpciones.classList.remove('hidden');
         boxOpciones.innerHTML = grupos.map((g, gIdx) => {
-          // Buscar la primera opción NO agotada del grupo como selección por defecto
           const primeraDisponible = g.items.find(op => !agotadas.includes(op)) || '';
           seleccionesPorGrupo[gIdx] = { titulo: g.titulo, valor: primeraDisponible };
 
@@ -634,9 +925,7 @@
     }
 
     function seleccionarOpcionGrupo(gIdx, op, btn) {
-      if (seleccionesPorGrupo[gIdx]) {
-        seleccionesPorGrupo[gIdx].valor = op;
-      }
+      if (seleccionesPorGrupo[gIdx]) seleccionesPorGrupo[gIdx].valor = op;
       document.querySelectorAll(`.grupo-btn-${gIdx}`).forEach(b => {
         b.className = `grupo-btn-${gIdx} px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-zinc-950 text-zinc-300 border-zinc-800`;
       });
@@ -671,7 +960,7 @@
 
     function actualizarBarraCarrito() {
       const barra = document.getElementById('barraCarrito');
-      if (carrito.length === 0) {
+      if (carrito.length === 0 || rolActivo !== 'cliente') {
         barra.classList.add('hidden');
         return;
       }
@@ -694,6 +983,7 @@
         </div>
       `).join('');
 
+      document.getElementById('camposDomicilioCheckout').classList.toggle('hidden', tipoEntrega !== 'domicilio');
       const total = carrito.reduce((acc, item) => acc + item.precio, 0);
       document.getElementById('checkoutTotalTexto').textContent = cop(total);
       document.getElementById('modalCarrito').classList.remove('hidden');
@@ -710,11 +1000,9 @@
       metodoPagoSeleccionado = metodo;
       ['efectivo', 'nequi', 'billetera'].forEach(m => {
         const btn = document.getElementById('pago' + m.charAt(0).toUpperCase() + m.slice(1));
-        if (m === metodo) {
-          btn.className = 'py-2 rounded-xl text-xs font-bold border border-orange-500 bg-orange-500/20 text-orange-300';
-        } else {
-          btn.className = 'py-2 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-950 text-zinc-400';
-        }
+        btn.className = m === metodo
+          ? 'py-2 rounded-xl text-xs font-bold border border-orange-500 bg-orange-500/20 text-orange-300'
+          : 'py-2 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-950 text-zinc-400';
       });
       document.getElementById('infoNequiBox').classList.toggle('hidden', metodo !== 'nequi');
     }
@@ -725,8 +1013,16 @@
         return alert('Por favor selecciona tu número de mesa antes de enviar el pedido.');
       }
 
+      const direccion = document.getElementById('clienteDireccionInput').value.trim();
+      const telContacto = document.getElementById('clienteTelefonoInput').value.trim();
+
+      if (tipoEntrega === 'domicilio' && (!direccion || !telContacto)) {
+        return alert('Para pedidos a domicilio ingresa tu dirección y número de WhatsApp.');
+      }
+
       const total = carrito.reduce((acc, item) => acc + item.precio, 0);
-      const nombreCliente = document.getElementById('clienteNombreInput').value.trim() || (tipoEntrega === 'mesa' ? `Mesa ${mesaSeleccionada}` : 'Cliente Para Llevar');
+      const nombreCliente = document.getElementById('clienteNombreInput').value.trim()
+        || (tipoEntrega === 'mesa' ? `Mesa ${mesaSeleccionada}` : (tipoEntrega === 'domicilio' ? 'Cliente Domicilio' : 'Cliente Para Llevar'));
       let pagado = false;
 
       if (metodoPagoSeleccionado === 'billetera') {
@@ -753,7 +1049,9 @@
         tipo_entrega: tipoEntrega,
         mesa_numero: tipoEntrega === 'mesa' ? mesaSeleccionada : null,
         cliente_nombre: nombreCliente,
-        cliente_telefono: clienteBilleteraActivo ? clienteBilleteraActivo.telefono : null,
+        cliente_telefono: clienteBilleteraActivo ? clienteBilleteraActivo.telefono : telContacto,
+        direccion_domicilio: tipoEntrega === 'domicilio' ? direccion : null,
+        telefono_contacto: tipoEntrega === 'domicilio' ? telContacto : null,
         items: carrito,
         total,
         metodo_pago: metodoPagoSeleccionado,
@@ -788,9 +1086,470 @@
       const textos = {
         pendiente: '⏳ Pedido recibido — Esperando turno en cocina',
         preparando: '🔥 ¡En el fogón! Tu pedido se está preparando',
-        listo: '✅ ¡Tu pedido está LISTO!'
+        listo: p.tipo_entrega === 'domicilio' ? '🛵 ¡Listo! Asignado al domiciliario en ruta' : '✅ ¡Tu pedido está LISTO!'
       };
       document.getElementById('estadoPedidoActivoTexto').textContent = textos[p.estado] || p.estado;
+    }
+
+    // ==========================================
+    // 2. LÓGICA PANTALLA COCINA (KDS + AGOTADOS)
+    // ==========================================
+    function cambiarTabCocina(tab) {
+      document.getElementById('subVistaCocinaComandas').classList.toggle('hidden', tab !== 'comandas');
+      document.getElementById('subVistaCocinaAgotados').classList.toggle('hidden', tab !== 'agotados');
+      document.getElementById('tabCocinaComandas').className = tab === 'comandas'
+        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white'
+        : 'px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400';
+      document.getElementById('tabCocinaAgotados').className = tab === 'agotados'
+        ? 'px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white'
+        : 'px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400';
+    }
+
+    function renderMesasCocina() {
+      const panel = document.getElementById('panelAlertasMesasCocina');
+      panel.innerHTML = mesas.map(m => {
+        let color = 'bg-zinc-900 border-zinc-800 text-zinc-400';
+        let textoEstado = 'Libre';
+        if (m.estado === 'ocupada') { color = 'bg-blue-950/40 border-blue-500/40 text-blue-300'; textoEstado = 'Ocupada'; }
+        if (m.estado === 'llamando_mesero') { color = 'bg-amber-500/20 border-amber-500 text-amber-300 animate-alert'; textoEstado = '🙋 Llama Mesero'; }
+        if (m.estado === 'pidiendo_cuenta') { color = 'bg-emerald-500/20 border-emerald-500 text-emerald-300 animate-alert'; textoEstado = '🧾 Pide Cuenta'; }
+
+        return `
+          <div onclick="liberarMesaCocina(${m.numero})" class="cursor-pointer border rounded-xl p-2.5 text-center transition ${color}">
+            <p class="font-extrabold text-xs">Mesa ${m.numero}</p>
+            <p class="text-[10px] font-semibold mt-0.5">${textoEstado}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function liberarMesaCocina(numero) {
+      await db.from('mesas').update({ estado: 'libre' }).eq('numero', numero);
+    }
+
+    function renderComandasCocina() {
+      const cont = document.getElementById('subVistaCocinaComandas');
+      const activos = pedidos.filter(p =>
+        p.estado === 'pendiente' ||
+        p.estado === 'preparando' ||
+        (p.estado === 'listo' && p.tipo_entrega !== 'domicilio')
+      );
+
+      document.getElementById('contadorComandasCocina').textContent = `${activos.length} activas`;
+
+      if (!activos.length) {
+        cont.innerHTML = `<div class="col-span-full text-center py-12 text-zinc-500 text-sm bg-zinc-900/50 rounded-2xl border border-zinc-800">🍳 Cocina al día — No hay comandas pendientes.</div>`;
+        return;
+      }
+
+      cont.innerHTML = activos.map(p => {
+        const badgeTipo = p.tipo_entrega === 'mesa'
+          ? `🍽️ MESA ${p.mesa_numero}`
+          : (p.tipo_entrega === 'domicilio' ? '🛵 DOMICILIO' : '🛍️ PARA LLEVAR');
+
+        return `
+          <div class="bg-zinc-900 border ${p.estado === 'preparando' ? 'border-amber-500/60' : 'border-zinc-800'} rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-400 font-extrabold text-xs">${badgeTipo}</span>
+                <span class="text-xs font-mono text-zinc-400">${p.codigo}</span>
+              </div>
+              <p class="text-xs text-zinc-400">Para: <strong class="text-white">${p.cliente_nombre}</strong></p>
+
+              <div class="bg-zinc-950 rounded-xl p-3 space-y-2 border border-zinc-800/80">
+                ${(p.items || []).map(i => `
+                  <div class="text-xs">
+                    <span class="font-bold text-white">• ${i.nombre}</span>
+                    ${i.opcion ? `<p class="text-[11px] text-orange-400 pl-3">${i.opcion}</p>` : ''}
+                    ${i.nota ? `<p class="text-[11px] text-amber-300 pl-3 font-semibold">⚠️ Nota: ${i.nota}</p>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-zinc-800 grid grid-cols-2 gap-2">
+              <button onclick="cambiarEstadoPedido('${p.id}', 'preparando')" class="py-2.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                🔥 En Fogón
+              </button>
+              ${p.tipo_entrega === 'domicilio' ? `
+                <button onclick="cambiarEstadoPedido('${p.id}', 'listo')" class="py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white">
+                  🛵 Enviar a Ruta
+                </button>
+              ` : `
+                <button onclick="entregarPedido('${p.id}', ${p.pagado})" class="py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">
+                  ✅ Listo / Entregar
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Vista rápida de agotados exclusiva para Cocina (solo platos publicados)
+    function renderPlatosCocinaAgotados() {
+      const lista = document.getElementById('listaCocinaAgotados');
+      if (!lista) return;
+
+      lista.innerHTML = platos.map(p => {
+        const grupos = parsearGruposOpciones(p.opciones);
+        const agotadas = Array.isArray(p.opciones_agotadas) ? p.opciones_agotadas : [];
+
+        return `
+          <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-bold text-white">${p.nombre}</p>
+                <p class="text-[11px] text-zinc-400">${p.categoria}</p>
+              </div>
+              <button onclick="toggleDisponibilidadPlato('${p.id}', ${!p.disponible})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${p.disponible ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-red-500/20 text-red-400 border border-red-500/40'}">
+                ${p.disponible ? 'Disponible' : 'Agotado'}
+              </button>
+            </div>
+
+            ${grupos.length > 0 ? `
+              <div class="pt-2 border-t border-zinc-800/80 space-y-2">
+                ${grupos.map(g => `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-semibold text-zinc-400 mr-1">${g.titulo}:</span>
+                    ${g.items.map(op => {
+                      const estaAgotada = agotadas.includes(op);
+                      return `
+                        <button onclick="toggleSubOpcionAgotada('${p.id}', '${op.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${estaAgotada ? 'bg-red-500/20 text-red-400 border-red-500/40 line-through' : 'bg-zinc-950 text-emerald-300 border-zinc-800 hover:border-emerald-500/50'}">
+                          ${estaAgotada ? '✕ ' + op : '✓ ' + op}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 3. LÓGICA PANTALLA DOMICILIARIO
+    // ==========================================
+    function renderPedidosDomiciliario() {
+      const cont = document.getElementById('listaPedidosDomiciliario');
+      const domicilios = pedidos.filter(p => p.tipo_entrega === 'domicilio' && p.estado !== 'entregado' && p.estado !== 'cancelado');
+
+      document.getElementById('contadorDomicilios').textContent = `${domicilios.length} activos`;
+
+      if (!domicilios.length) {
+        cont.innerHTML = `<div class="text-center py-12 text-zinc-500 text-sm bg-zinc-900/50 rounded-2xl border border-zinc-800">🛵 Sin domicilios pendientes por entregar.</div>`;
+        return;
+      }
+
+      cont.innerHTML = domicilios.map(p => {
+        const listoParaSalir = p.estado === 'listo';
+        return `
+          <div class="bg-zinc-900 border ${listoParaSalir ? 'border-emerald-500/60' : 'border-zinc-800'} rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${listoParaSalir ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-300'}">
+                ${listoParaSalir ? '✅ LISTO EN BARRA PARA ENTREGAR' : '⏳ PREPARANDO EN COCINA'}
+              </span>
+              <span class="text-xs font-mono text-zinc-400">${p.codigo}</span>
+            </div>
+
+            <div class="space-y-1 text-sm">
+              <p class="font-extrabold text-white">${p.cliente_nombre}</p>
+              <p class="text-orange-400 font-bold">📍 ${p.direccion_domicilio || 'Sin dirección registrada'}</p>
+              <p class="text-xs text-zinc-400">📞 Tel: <span class="text-white font-mono">${p.telefono_contacto || p.cliente_telefono || 'N/A'}</span></p>
+            </div>
+
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] text-zinc-400">Cobro al cliente:</p>
+                <p class="text-base font-extrabold text-white">${cop(p.total)}</p>
+              </div>
+              <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase ${p.pagado ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-300'}">
+                ${p.pagado ? 'YA PAGADO' : 'COBRAR ' + p.metodo_pago}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              ${(p.telefono_contacto || p.cliente_telefono) ? `
+                <a href="https://wa.me/57${(p.telefono_contacto || p.cliente_telefono).replace(/\D/g, '')}" target="_blank" class="py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-center text-xs font-bold text-white">
+                  💬 WhatsApp Cliente
+                </a>
+              ` : `<div></div>`}
+              <button onclick="entregarPedido('${p.id}', ${p.pagado})" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">
+                🏁 Confirmar Entrega
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // ACCIONES DE ESTADO DE PEDIDO
+    // ==========================================
+    async function cambiarEstadoPedido(id, estado) {
+      await db.from('pedidos').update({ estado }).eq('id', id);
+      cargarPedidos();
+    }
+
+    async function entregarPedido(id, yaPagado) {
+      if (configRestaurante.control_estricto_caja && !yaPagado) {
+        const confirmar = confirm('⚠️ Control Estricto de Caja: ¿Confirmas que ya recibiste el pago del cliente en Efectivo o Nequi?');
+        if (!confirmar) return;
+      }
+      await db.from('pedidos').update({ estado: 'entregado', pagado: true }).eq('id', id);
+      cargarPedidos();
+    }
+
+    // ==========================================
+    // 4. GESTIÓN DE PLATOS, EDICIÓN DIARIA Y AGOTADOS (ADMIN)
+    // ==========================================
+    function renderPlatosAdmin() {
+      const lista = document.getElementById('listaAdminPlatos');
+      if (!lista) return;
+
+      lista.innerHTML = platos.map(p => {
+        const grupos = parsearGruposOpciones(p.opciones);
+        const agotadas = Array.isArray(p.opciones_agotadas) ? p.opciones_agotadas : [];
+
+        return `
+          <div class="bg-zinc-900 border ${p.disponible ? 'border-zinc-800' : 'border-zinc-800/60 opacity-85'} p-3.5 rounded-2xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-bold text-white">${p.nombre}</p>
+                  <span class="text-xs font-extrabold text-orange-400">${cop(p.precio)}</span>
+                </div>
+                <p class="text-[11px] text-zinc-400">${p.categoria} ${p.descripcion ? '• ' + p.descripcion : ''}</p>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button onclick="abrirModalEditarPlato('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-orange-500 text-white transition" title="Editar opciones o precio del día">
+                  ✏️ Editar
+                </button>
+                <button onclick="toggleDisponibilidadPlato('${p.id}', ${!p.disponible})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${p.disponible ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-zinc-950 text-zinc-400 border-zinc-700'}">
+                  ${p.disponible ? '👁️ En Carta' : '🙈 Oculto'}
+                </button>
+                <button onclick="eliminarPlatoAdmin('${p.id}', '${p.nombre.replace(/'/g, "\\'")}')" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-red-950/40 hover:bg-red-600 text-red-400 hover:text-white border border-red-900/50 transition" title="Eliminar plato">
+                  🗑️
+                </button>
+              </div>
+            </div>
+
+            ${grupos.length > 0 ? `
+              <div class="pt-2 border-t border-zinc-800/80 space-y-2">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Agotar sub-opciones individuales:</p>
+                ${grupos.map(g => `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-semibold text-zinc-400 mr-1">${g.titulo}:</span>
+                    ${g.items.map(op => {
+                      const estaAgotada = agotadas.includes(op);
+                      return `
+                        <button onclick="toggleSubOpcionAgotada('${p.id}', '${op.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${estaAgotada ? 'bg-red-500/20 text-red-400 border-red-500/40 line-through' : 'bg-zinc-950 text-emerald-300 border-zinc-800 hover:border-emerald-500/50'}">
+                          ${estaAgotada ? '✕ ' + op : '✓ ' + op}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirModalEditarPlato(id) {
+      const p = platos.find(item => item.id === id);
+      if (!p) return;
+      platoEditandoId = id;
+
+      document.getElementById('editPlatoNombre').value = p.nombre || '';
+      document.getElementById('editPlatoCat').value = p.categoria || 'Ejecutivos';
+      document.getElementById('editPlatoPrecio').value = p.precio || 0;
+      document.getElementById('editPlatoDesc').value = p.descripcion || '';
+      document.getElementById('editPlatoOpciones').value = Array.isArray(p.opciones) ? p.opciones.join(' | ') : '';
+      document.getElementById('editPlatoVisible').checked = Boolean(p.disponible);
+
+      document.getElementById('modalEditarPlato').classList.remove('hidden');
+    }
+
+    async function guardarEdicionPlato() {
+      if (!platoEditandoId) return;
+      const nombre = document.getElementById('editPlatoNombre').value.trim();
+      const categoria = document.getElementById('editPlatoCat').value;
+      const precio = Number(document.getElementById('editPlatoPrecio').value);
+      const descripcion = document.getElementById('editPlatoDesc').value.trim();
+      const opcionesRaw = document.getElementById('editPlatoOpciones').value.trim();
+      const disponible = document.getElementById('editPlatoVisible').checked;
+
+      if (!nombre || !precio) return alert('Nombre y precio son obligatorios.');
+      const opciones = opcionesRaw ? opcionesRaw.split('|').map(s => s.trim()).filter(Boolean) : [];
+
+      const { error } = await db.from('platos').update({
+        nombre,
+        categoria,
+        precio,
+        descripcion,
+        opciones,
+        opciones_agotadas: [],
+        disponible
+      }).eq('id', platoEditandoId);
+
+      if (error) return alert('Error al guardar cambios: ' + error.message);
+
+      cerrarModal('modalEditarPlato');
+      platoEditandoId = null;
+      cargarPlatos();
+    }
+
+    async function eliminarPlatoAdmin(id, nombre) {
+      if (!confirm(`¿Seguro que deseas eliminar "${nombre}" permanentemente?`)) return;
+      await db.from('platos').delete().eq('id', id);
+      cargarPlatos();
+    }
+
+    async function toggleDisponibilidadPlato(id, disponible) {
+      await db.from('platos').update({ disponible }).eq('id', id);
+      cargarPlatos();
+    }
+
+    async function toggleSubOpcionAgotada(platoId, subOpcion) {
+      const plato = platos.find(p => p.id === platoId);
+      if (!plato) return;
+      const actuales = Array.isArray(plato.opciones_agotadas) ? [...plato.opciones_agotadas] : [];
+      const idx = actuales.indexOf(subOpcion);
+      if (idx === -1) actuales.push(subOpcion);
+      else actuales.splice(idx, 1);
+      await db.from('platos').update({ opciones_agotadas: actuales }).eq('id', platoId);
+      cargarPlatos();
+    }
+
+    async function crearNuevoPlato(publicarInmediato) {
+      const nombre = document.getElementById('nuevoPlatoNombre').value.trim();
+      const categoria = document.getElementById('nuevoPlatoCat').value;
+      const precio = Number(document.getElementById('nuevoPlatoPrecio').value);
+      const descripcion = document.getElementById('nuevoPlatoDesc').value.trim();
+      const opcionesRaw = document.getElementById('nuevoPlatoOpciones').value.trim();
+
+      if (!nombre || !precio) return alert('Nombre y precio son obligatorios.');
+      const opciones = opcionesRaw ? opcionesRaw.split('|').map(s => s.trim()).filter(Boolean) : [];
+
+      await db.from('platos').insert([{
+        nombre,
+        categoria,
+        precio,
+        descripcion,
+        opciones,
+        opciones_agotadas: [],
+        disponible: publicarInmediato
+      }]);
+
+      document.getElementById('nuevoPlatoNombre').value = '';
+      document.getElementById('nuevoPlatoPrecio').value = '';
+      document.getElementById('nuevoPlatoDesc').value = '';
+      document.getElementById('nuevoPlatoOpciones').value = '';
+      cargarPlatos();
+      alert(publicarInmediato ? '👁️ Plato publicado en la carta.' : '🙈 Guardado como borrador oculto.');
+    }
+
+    // ==========================================
+    // REPORTES DE CAJA & CONFIG ADMIN
+    // ==========================================
+    function cambiarTabAdmin(tab) {
+      ['caja', 'menu', 'pedidos', 'enlaces'].forEach(t => {
+        document.getElementById('subVista' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tabAdmin' + t.charAt(0).toUpperCase() + t.slice(1));
+        btn.className = t === tab ? 'shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white' : 'shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400';
+      });
+      if (tab === 'caja') {
+        cargarPedidos();
+        cargarRecargasAdmin();
+      }
+    }
+
+    function cambiarPeriodoCaja(periodo) {
+      periodoCajaActivo = periodo;
+      ['dia', 'semana', 'mes', 'anio'].forEach(p => {
+        const btn = document.getElementById('btnPeriodo' + p.charAt(0).toUpperCase() + p.slice(1));
+        btn.className = p === periodo
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition';
+      });
+      calcularKPIsCaja();
+    }
+
+    function calcularKPIsCaja() {
+      const ahora = new Date();
+      const inicioDia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+      const inicioSemana = new Date(inicioDia);
+      inicioSemana.setDate(inicioDia.getDate() - inicioDia.getDay());
+      const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
+      const inicioAnio = new Date(ahora.getFullYear(), 0, 1);
+
+      const limites = {
+        dia: inicioDia,
+        semana: inicioSemana,
+        mes: inicioMes,
+        anio: inicioAnio
+      };
+
+      const textosPeriodo = {
+        dia: 'Ventas Hoy',
+        semana: 'Ventas Semana',
+        mes: 'Ventas Mes',
+        anio: 'Ventas Año'
+      };
+
+      const fechaCorte = limites[periodoCajaActivo] || inicioDia;
+
+      const pagados = pedidos.filter(p => {
+        if (!p.pagado || p.estado === 'cancelado') return false;
+        const fechaPedido = new Date(p.creado_en);
+        return fechaPedido >= fechaCorte;
+      });
+
+      const total = pagados.reduce((acc, p) => acc + Number(p.total), 0);
+      const efectivo = pagados.filter(p => p.metodo_pago === 'efectivo').reduce((acc, p) => acc + Number(p.total), 0);
+      const nequi = pagados.filter(p => p.metodo_pago === 'nequi').reduce((acc, p) => acc + Number(p.total), 0);
+      const billetera = pagados.filter(p => p.metodo_pago === 'billetera').reduce((acc, p) => acc + Number(p.total), 0);
+
+      document.getElementById('labelPeriodoVentas').textContent = `${textosPeriodo[periodoCajaActivo]} (${pagados.length} ped.)`;
+      document.getElementById('kpiTotalVentas').textContent = cop(total);
+      document.getElementById('kpiEfectivo').textContent = cop(efectivo);
+      document.getElementById('kpiNequi').textContent = cop(nequi);
+      document.getElementById('kpiBilletera').textContent = cop(billetera);
+    }
+
+    function renderHistorialAdmin() {
+      const cont = document.getElementById('listaHistorialAdmin');
+      if (!pedidos.length) {
+        cont.innerHTML = `<p class="text-xs text-zinc-500">Sin pedidos registrados.</p>`;
+        return;
+      }
+      cont.innerHTML = pedidos.slice(0, 40).map(p => `
+        <div class="bg-zinc-900 border border-zinc-800 p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-bold text-white">${p.codigo} • ${p.cliente_nombre} <span class="text-orange-400 uppercase">(${p.tipo_entrega})</span></p>
+            <p class="text-zinc-400">${(p.items || []).map(i => i.nombre).join(', ')}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-extrabold text-white">${cop(p.total)}</p>
+            <span class="uppercase text-[10px] font-bold ${p.estado === 'entregado' ? 'text-emerald-400' : 'text-amber-400'}">${p.estado}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleEstadoRestaurante() {
+      await db.from('restaurante_config').update({ abierto: !configRestaurante.abierto }).eq('id', 1);
+      cargarConfig();
+    }
+
+    async function toggleControlEstricto() {
+      await db.from('restaurante_config').update({ control_estricto_caja: !configRestaurante.control_estricto_caja }).eq('id', 1);
+      cargarConfig();
     }
 
     // ==========================================
@@ -844,235 +1603,6 @@
       await db.from('recargas').insert([{ cliente_telefono: clienteBilleteraActivo.telefono, monto, estado: 'pendiente' }]);
       document.getElementById('montoRecargaInput').value = '';
       alert('Solicitud enviada. Transfiere por Nequi/Llave y el cajero aprobará tu saldo al instante.');
-    }
-
-    // ==========================================
-    // PANEL ADMIN & COCINA KDS
-    // ==========================================
-    function toggleVistaAdmin() {
-      if (!adminAutenticado) {
-        document.getElementById('modalLoginAdmin').classList.remove('hidden');
-        return;
-      }
-      const vCliente = document.getElementById('vistaCliente');
-      const vAdmin = document.getElementById('vistaAdmin');
-      const estaEnAdmin = !vAdmin.classList.contains('hidden');
-      if (estaEnAdmin) {
-        vAdmin.classList.add('hidden');
-        vCliente.classList.remove('hidden');
-      } else {
-        vCliente.classList.add('hidden');
-        vAdmin.classList.remove('hidden');
-        cargarPedidos();
-        cargarRecargasAdmin();
-      }
-    }
-
-    function verificarAdmin() {
-      const pin = document.getElementById('adminPinInput').value;
-      if (pin === '1234') {
-        adminAutenticado = true;
-        cerrarModal('modalLoginAdmin');
-        toggleVistaAdmin();
-      } else {
-        alert('PIN incorrecto');
-      }
-    }
-
-    function cambiarTabAdmin(tab) {
-      ['comandas', 'menu', 'caja'].forEach(t => {
-        document.getElementById('subVista' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('tabAdmin' + t.charAt(0).toUpperCase() + t.slice(1));
-        btn.className = t === tab ? 'px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400';
-      });
-      if (tab === 'caja') {
-        cargarPedidos();
-        cargarRecargasAdmin();
-      }
-    }
-
-    function renderMesasAdmin() {
-      const panel = document.getElementById('panelAlertasMesas');
-      panel.innerHTML = mesas.map(m => {
-        let color = 'bg-zinc-900 border-zinc-800 text-zinc-400';
-        let textoEstado = 'Libre';
-        if (m.estado === 'ocupada') { color = 'bg-blue-950/40 border-blue-500/40 text-blue-300'; textoEstado = 'Ocupada'; }
-        if (m.estado === 'llamando_mesero') { color = 'bg-amber-500/20 border-amber-500 text-amber-300 animate-alert'; textoEstado = '🙋 Llama Mesero'; }
-        if (m.estado === 'pidiendo_cuenta') { color = 'bg-emerald-500/20 border-emerald-500 text-emerald-300 animate-alert'; textoEstado = '🧾 Pide Cuenta'; }
-
-        return `
-          <div onclick="liberarMesaAdmin(${m.numero})" class="cursor-pointer border rounded-xl p-2.5 text-center transition ${color}">
-            <p class="font-extrabold text-xs">Mesa ${m.numero}</p>
-            <p class="text-[10px] font-semibold mt-0.5">${textoEstado}</p>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function liberarMesaAdmin(numero) {
-      await db.from('mesas').update({ estado: 'libre' }).eq('numero', numero);
-    }
-
-    function renderComandasAdmin() {
-      const cont = document.getElementById('subVistaComandas');
-      const activos = pedidos.filter(p => p.estado !== 'entregado' && p.estado !== 'cancelado');
-
-      if (!activos.length) {
-        cont.innerHTML = `<div class="col-span-full text-center py-10 text-zinc-500 text-sm bg-zinc-900/50 rounded-2xl border border-zinc-800">No hay comandas pendientes en cocina.</div>`;
-        return;
-      }
-
-      cont.innerHTML = activos.map(p => `
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-400 font-extrabold text-xs">
-                ${p.tipo_entrega === 'mesa' ? '🍽️ MESA ' + p.mesa_numero : '🛍️ PARA LLEVAR'}
-              </span>
-              <span class="text-xs font-mono text-zinc-400">${p.codigo}</span>
-            </div>
-            <p class="text-xs text-zinc-400">Cliente: <strong class="text-white">${p.cliente_nombre}</strong> • Pago: <span class="uppercase font-bold ${p.pagado ? 'text-emerald-400' : 'text-amber-400'}">${p.metodo_pago} (${p.pagado ? 'PAGADO' : 'PENDIENTE'})</span></p>
-            
-            <div class="bg-zinc-950 rounded-xl p-3 space-y-1.5 border border-zinc-800/80">
-              ${(p.items || []).map(i => `
-                <div class="text-xs">
-                  <span class="font-bold text-white">• ${i.nombre}</span>
-                  ${i.opcion ? `<p class="text-[11px] text-orange-400 pl-3">${i.opcion}</p>` : ''}
-                  ${i.nota ? `<p class="text-[11px] text-amber-300 pl-3">Nota: ${i.nota}</p>` : ''}
-                </div>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="space-y-2 pt-2 border-t border-zinc-800">
-            <div class="flex justify-between items-center text-sm font-extrabold">
-              <span>Total:</span>
-              <span class="text-white">${cop(p.total)}</span>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button onclick="cambiarEstadoPedido('${p.id}', 'preparando')" class="py-2 rounded-xl text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">🔥 Preparar</button>
-              <button onclick="cambiarEstadoPedido('${p.id}', 'listo')" class="py-2 rounded-xl text-[11px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40">✅ Listo</button>
-              <button onclick="entregarPedido('${p.id}', ${p.pagado})" class="py-2 rounded-xl text-[11px] font-bold bg-emerald-600 text-white">🏁 Entregar</button>
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function cambiarEstadoPedido(id, estado) {
-      await db.from('pedidos').update({ estado }).eq('id', id);
-      cargarPedidos();
-    }
-
-    async function entregarPedido(id, yaPagado) {
-      if (configRestaurante.control_estricto_caja && !yaPagado) {
-        const confirmar = confirm('⚠️ Control Estricto de Caja: ¿Confirmas que el cliente ya pagó este pedido en Efectivo o Nequi?');
-        if (!confirmar) return;
-      }
-      await db.from('pedidos').update({ estado: 'entregado', pagado: true }).eq('id', id);
-      cargarPedidos();
-    }
-
-    function renderPlatosAdmin() {
-      const lista = document.getElementById('listaAdminPlatos');
-      lista.innerHTML = platos.map(p => {
-        const grupos = parsearGruposOpciones(p.opciones);
-        const agotadas = Array.isArray(p.opciones_agotadas) ? p.opciones_agotadas : [];
-
-        return `
-          <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-2xl space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-sm font-bold text-white">${p.nombre} <span class="text-xs text-orange-400">(${cop(p.precio)})</span></p>
-                <p class="text-[11px] text-zinc-400">${p.categoria}</p>
-              </div>
-              <button onclick="toggleDisponibilidadPlato('${p.id}', ${!p.disponible})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${p.disponible ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-red-500/20 text-red-400 border border-red-500/40'}">
-                ${p.disponible ? 'Plato Disponible' : 'Plato Agotado'}
-              </button>
-            </div>
-
-            ${grupos.length > 0 ? `
-              <div class="pt-2 border-t border-zinc-800/80 space-y-2">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Toca una sub-opción para marcarla agotada o disponible:</p>
-                ${grupos.map(g => `
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[11px] font-semibold text-zinc-400 mr-1">${g.titulo}:</span>
-                    ${g.items.map(op => {
-                      const estaAgotada = agotadas.includes(op);
-                      return `
-                        <button onclick="toggleSubOpcionAgotada('${p.id}', '${op.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${estaAgotada ? 'bg-red-500/20 text-red-400 border-red-500/40 line-through' : 'bg-zinc-950 text-emerald-300 border-zinc-800 hover:border-emerald-500/50'}">
-                          ${estaAgotada ? '✕ ' + op : '✓ ' + op}
-                        </button>
-                      `;
-                    }).join('')}
-                  </div>
-                `).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function toggleDisponibilidadPlato(id, disponible) {
-      await db.from('platos').update({ disponible }).eq('id', id);
-      cargarPlatos();
-    }
-
-    async function toggleSubOpcionAgotada(platoId, subOpcion) {
-      const plato = platos.find(p => p.id === platoId);
-      if (!plato) return;
-      const actuales = Array.isArray(plato.opciones_agotadas) ? [...plato.opciones_agotadas] : [];
-      const idx = actuales.indexOf(subOpcion);
-      if (idx === -1) {
-        actuales.push(subOpcion);
-      } else {
-        actuales.splice(idx, 1);
-      }
-      await db.from('platos').update({ opciones_agotadas: actuales }).eq('id', platoId);
-      cargarPlatos();
-    }
-
-    async function crearNuevoPlato() {
-      const nombre = document.getElementById('nuevoPlatoNombre').value.trim();
-      const categoria = document.getElementById('nuevoPlatoCat').value;
-      const precio = Number(document.getElementById('nuevoPlatoPrecio').value);
-      const descripcion = document.getElementById('nuevoPlatoDesc').value.trim();
-      const opcionesRaw = document.getElementById('nuevoPlatoOpciones').value.trim();
-
-      if (!nombre || !precio) return alert('Nombre y precio son obligatorios.');
-      const opciones = opcionesRaw ? opcionesRaw.split('|').map(s => s.trim()).filter(Boolean) : [];
-
-      await db.from('platos').insert([{ nombre, categoria, precio, descripcion, opciones, opciones_agotadas: [], disponible: true }]);
-      document.getElementById('nuevoPlatoNombre').value = '';
-      document.getElementById('nuevoPlatoPrecio').value = '';
-      document.getElementById('nuevoPlatoDesc').value = '';
-      document.getElementById('nuevoPlatoOpciones').value = '';
-      cargarPlatos();
-      alert('Plato agregado al menú.');
-    }
-
-    async function toggleEstadoRestaurante() {
-      await db.from('restaurante_config').update({ abierto: !configRestaurante.abierto }).eq('id', 1);
-      cargarConfig();
-    }
-
-    async function toggleControlEstricto() {
-      await db.from('restaurante_config').update({ control_estricto_caja: !configRestaurante.control_estricto_caja }).eq('id', 1);
-      cargarConfig();
-    }
-
-    function calcularKPIsCaja() {
-      const pagados = pedidos.filter(p => p.pagado && p.estado !== 'cancelado');
-      const total = pagados.reduce((acc, p) => acc + Number(p.total), 0);
-      const efectivo = pagados.filter(p => p.metodo_pago === 'efectivo').reduce((acc, p) => acc + Number(p.total), 0);
-      const nequi = pagados.filter(p => p.metodo_pago === 'nequi').reduce((acc, p) => acc + Number(p.total), 0);
-      const billetera = pagados.filter(p => p.metodo_pago === 'billetera').reduce((acc, p) => acc + Number(p.total), 0);
-
-      document.getElementById('kpiTotalVentas').textContent = cop(total);
-      document.getElementById('kpiEfectivo').textContent = cop(efectivo);
-      document.getElementById('kpiNequi').textContent = cop(nequi);
-      document.getElementById('kpiBilletera').textContent = cop(billetera);
     }
 
     async function cargarRecargasAdmin() {
