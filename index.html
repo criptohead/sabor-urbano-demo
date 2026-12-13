@@ -125,13 +125,13 @@
   </main>
 
   <!-- ==========================================
-       2. PANTALLA COCINA (KDS + CONTROL DE AGOTADOS)
+       2. PANTALLA COCINA (KDS EXCLUSIVO SIN CAJA)
        ========================================== -->
   <main id="vistaCocina" class="hidden max-w-5xl mx-auto px-4 pt-4 space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
       <div>
         <h2 class="font-extrabold text-lg text-white flex items-center gap-2">🍳 Pantalla de Cocina (KDS)</h2>
-        <p class="text-xs text-zinc-400">Comandas en tiempo real y control inmediato de agotados</p>
+        <p class="text-xs text-zinc-400">Preparación de platos, aviso al mesero y control de agotados</p>
       </div>
       <span id="contadorComandasCocina" class="px-3 py-1.5 rounded-xl bg-orange-500/20 text-orange-400 font-extrabold text-xs border border-orange-500/30">
         0 activas
@@ -181,14 +181,14 @@
   </main>
 
   <!-- ==========================================
-       4. PANTALLA ADMIN / DUEÑO (CAJA + EDICIÓN DIARIA DE MENÚ)
+       4. PANTALLA ADMIN / CAJA & MESERO
        ========================================== -->
   <main id="vistaAdmin" class="hidden max-w-4xl mx-auto px-4 pt-4 space-y-6">
     
     <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
       <div>
-        <h2 class="font-extrabold text-lg text-white">👑 Panel Administración General</h2>
-        <p class="text-xs text-zinc-400">Reportes de Caja, Edición Diaria de Menú y Enlaces</p>
+        <h2 class="font-extrabold text-lg text-white">👑 Panel Administración, Mesero & Caja</h2>
+        <p class="text-xs text-zinc-400">Entrega en Salón, Recaudo de Caja, Menú Diario y Enlaces</p>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="toggleEstadoRestaurante()" id="btnToggleAbierto" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">
@@ -197,10 +197,13 @@
       </div>
     </div>
 
+    <!-- Alertas de Mesas en Tiempo Real también visibles para Mesero / Caja -->
+    <div id="panelAlertasMesasAdmin" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
     <!-- Tabs Admin -->
     <div class="flex gap-2 overflow-x-auto no-scrollbar border-b border-zinc-800 pb-2">
       <button onclick="cambiarTabAdmin('caja')" id="tabAdminCaja" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white">
-        💰 Caja & Reportes
+        💰 Entregas Salón & Caja
       </button>
       <button onclick="cambiarTabAdmin('menu')" id="tabAdminMenu" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400">
         📋 Platos & Menú del Día
@@ -213,11 +216,21 @@
       </button>
     </div>
 
-    <!-- SUB-VISTA ADMIN 1: CAJA POR DÍA, SEMANA, MES, AÑO Y RECARGAS -->
+    <!-- SUB-VISTA ADMIN 1: DESPACHO MESERO, CAJA POR PERÍODO Y RECARGAS -->
     <section id="subVistaCaja" class="space-y-4">
+
+      <!-- Pedidos activos de Salón / Para Llevar (Listos en cocina o pendientes de cobro) -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white">🔔 Órdenes de Salón & Barra (Entregar / Cobrar)</h3>
+          <span id="contadorSalonCaja" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400">0 activas</span>
+        </div>
+        <div id="listaOrdenesSalonCaja" class="space-y-2.5"></div>
+      </div>
       
+      <!-- Selector de Período de Ventas -->
       <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 p-3 rounded-2xl">
-        <span class="text-xs font-bold text-zinc-400 pl-1">📊 Ver ventas de:</span>
+        <span class="text-xs font-bold text-zinc-400 pl-1">📊 Ver ventas cobradas de:</span>
         <div class="flex gap-1.5">
           <button onclick="cambiarPeriodoCaja('dia')" id="btnPeriodoDia" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white transition">Hoy</button>
           <button onclick="cambiarPeriodoCaja('semana')" id="btnPeriodoSemana" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition">Semana</button>
@@ -651,6 +664,7 @@
         } else if (nuevoRol === 'admin') {
           badgeRol.textContent = 'ADMIN';
           document.getElementById('vistaAdmin').classList.remove('hidden');
+          cargarMesas();
           cargarPlatos();
           cargarPedidos();
           cargarRecargasAdmin();
@@ -664,7 +678,7 @@
         { nombre: '🍽️ Pantalla Cliente (QR Mesas / Catálogo)', url: base },
         { nombre: '🍳 Pantalla Cocina KDS + Agotados (PIN 1111)', url: `${base}?rol=cocina` },
         { nombre: '🛵 Pantalla Domiciliario (PIN 2222)', url: `${base}?rol=domiciliario` },
-        { nombre: '👑 Pantalla Admin / Caja (PIN 1234)', url: `${base}?rol=admin` }
+        { nombre: '👑 Pantalla Admin / Mesero / Caja (PIN 1234)', url: `${base}?rol=admin` }
       ];
       document.getElementById('contenedorLinksRoles').innerHTML = roles.map(r => `
         <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl flex items-center justify-between gap-2">
@@ -715,7 +729,8 @@
       if (data) {
         mesas = data;
         renderMesasCliente();
-        renderMesasCocina();
+        renderMesasTablero('panelAlertasMesasCocina');
+        renderMesasTablero('panelAlertasMesasAdmin');
       }
     }
 
@@ -735,6 +750,7 @@
       if (data) {
         pedidos = data;
         renderComandasCocina();
+        renderOrdenesSalonCaja();
         renderPedidosDomiciliario();
         renderHistorialAdmin();
         calcularKPIsCaja();
@@ -1086,13 +1102,13 @@
       const textos = {
         pendiente: '⏳ Pedido recibido — Esperando turno en cocina',
         preparando: '🔥 ¡En el fogón! Tu pedido se está preparando',
-        listo: p.tipo_entrega === 'domicilio' ? '🛵 ¡Listo! Asignado al domiciliario en ruta' : '✅ ¡Tu pedido está LISTO!'
+        listo: p.tipo_entrega === 'domicilio' ? '🛵 ¡Listo! Asignado al domiciliario en ruta' : '🔔 ¡Tu pedido está LISTO! El mesero ya lo lleva a tu mesa'
       };
       document.getElementById('estadoPedidoActivoTexto').textContent = textos[p.estado] || p.estado;
     }
 
     // ==========================================
-    // 2. LÓGICA PANTALLA COCINA (KDS + AGOTADOS)
+    // 2. LÓGICA PANTALLA COCINA (SOLO PREPARACIÓN Y AVISO AL MESERO)
     // ==========================================
     function cambiarTabCocina(tab) {
       document.getElementById('subVistaCocinaComandas').classList.toggle('hidden', tab !== 'comandas');
@@ -1105,8 +1121,9 @@
         : 'px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400';
     }
 
-    function renderMesasCocina() {
-      const panel = document.getElementById('panelAlertasMesasCocina');
+    function renderMesasTablero(contenedorId) {
+      const panel = document.getElementById(contenedorId);
+      if (!panel) return;
       panel.innerHTML = mesas.map(m => {
         let color = 'bg-zinc-900 border-zinc-800 text-zinc-400';
         let textoEstado = 'Libre';
@@ -1115,7 +1132,7 @@
         if (m.estado === 'pidiendo_cuenta') { color = 'bg-emerald-500/20 border-emerald-500 text-emerald-300 animate-alert'; textoEstado = '🧾 Pide Cuenta'; }
 
         return `
-          <div onclick="liberarMesaCocina(${m.numero})" class="cursor-pointer border rounded-xl p-2.5 text-center transition ${color}">
+          <div onclick="liberarMesa(${m.numero})" class="cursor-pointer border rounded-xl p-2.5 text-center transition ${color}" title="Toca para marcar mesa libre">
             <p class="font-extrabold text-xs">Mesa ${m.numero}</p>
             <p class="text-[10px] font-semibold mt-0.5">${textoEstado}</p>
           </div>
@@ -1123,19 +1140,16 @@
       }).join('');
     }
 
-    async function liberarMesaCocina(numero) {
+    async function liberarMesa(numero) {
       await db.from('mesas').update({ estado: 'libre' }).eq('numero', numero);
     }
 
     function renderComandasCocina() {
       const cont = document.getElementById('subVistaCocinaComandas');
-      const activos = pedidos.filter(p =>
-        p.estado === 'pendiente' ||
-        p.estado === 'preparando' ||
-        (p.estado === 'listo' && p.tipo_entrega !== 'domicilio')
-      );
+      // Cocina ve pedidos en 'pendiente', 'preparando' y los 'listo' esperando retiro del mesero/domiciliario
+      const activos = pedidos.filter(p => p.estado !== 'entregado' && p.estado !== 'cancelado');
 
-      document.getElementById('contadorComandasCocina').textContent = `${activos.length} activas`;
+      document.getElementById('contadorComandasCocina').textContent = `${activos.length} en cocina/barra`;
 
       if (!activos.length) {
         cont.innerHTML = `<div class="col-span-full text-center py-12 text-zinc-500 text-sm bg-zinc-900/50 rounded-2xl border border-zinc-800">🍳 Cocina al día — No hay comandas pendientes.</div>`;
@@ -1147,14 +1161,23 @@
           ? `🍽️ MESA ${p.mesa_numero}`
           : (p.tipo_entrega === 'domicilio' ? '🛵 DOMICILIO' : '🛍️ PARA LLEVAR');
 
+        const yaListo = p.estado === 'listo';
+        const enFogon = p.estado === 'preparando';
+        const bordeCard = yaListo ? 'border-emerald-500/70' : (enFogon ? 'border-amber-500/60' : 'border-zinc-800');
+
         return `
-          <div class="bg-zinc-900 border ${p.estado === 'preparando' ? 'border-amber-500/60' : 'border-zinc-800'} rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+          <div class="bg-zinc-900 border ${bordeCard} rounded-2xl p-4 space-y-3 flex flex-col justify-between">
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-400 font-extrabold text-xs">${badgeTipo}</span>
                 <span class="text-xs font-mono text-zinc-400">${p.codigo}</span>
               </div>
-              <p class="text-xs text-zinc-400">Para: <strong class="text-white">${p.cliente_nombre}</strong></p>
+              <div class="flex items-center justify-between text-xs text-zinc-400">
+                <span>Cliente: <strong class="text-white">${p.cliente_nombre}</strong></span>
+                <span class="font-bold uppercase text-[10px] ${yaListo ? 'text-emerald-400' : (enFogon ? 'text-amber-400' : 'text-zinc-500')}">
+                  ${yaListo ? '🔔 Avisado a Mesero' : (enFogon ? '🔥 En Fogón' : '⏳ Nuevo')}
+                </span>
+              </div>
 
               <div class="bg-zinc-950 rounded-xl p-3 space-y-2 border border-zinc-800/80">
                 ${(p.items || []).map(i => `
@@ -1167,26 +1190,21 @@
               </div>
             </div>
 
+            <!-- Botones exclusivos de Cocina: Sin tocar caja ni cobros -->
             <div class="pt-2 border-t border-zinc-800 grid grid-cols-2 gap-2">
-              <button onclick="cambiarEstadoPedido('${p.id}', 'preparando')" class="py-2.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              <button onclick="cambiarEstadoPedido('${p.id}', 'preparando')" class="py-2.5 rounded-xl text-xs font-bold transition ${enFogon ? 'bg-amber-500 text-black' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
                 🔥 En Fogón
               </button>
-              ${p.tipo_entrega === 'domicilio' ? `
-                <button onclick="cambiarEstadoPedido('${p.id}', 'listo')" class="py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white">
-                  🛵 Enviar a Ruta
-                </button>
-              ` : `
-                <button onclick="entregarPedido('${p.id}', ${p.pagado})" class="py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">
-                  ✅ Listo / Entregar
-                </button>
-              `}
+              <button onclick="cambiarEstadoPedido('${p.id}', 'listo')" class="py-2.5 rounded-xl text-xs font-bold transition ${yaListo ? 'bg-emerald-600 text-white' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600 hover:text-white'}">
+                ${p.tipo_entrega === 'domicilio' ? '🛵 Listo Domicilio' : '🔔 Listo para Mesero'}
+              </button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    // Vista rápida de agotados exclusiva para Cocina (solo platos publicados)
+    // Vista rápida de agotados exclusiva para Cocina
     function renderPlatosCocinaAgotados() {
       const lista = document.getElementById('listaCocinaAgotados');
       if (!lista) return;
@@ -1276,7 +1294,7 @@
                   💬 WhatsApp Cliente
                 </a>
               ` : `<div></div>`}
-              <button onclick="entregarPedido('${p.id}', ${p.pagado})" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">
+              <button onclick="entregarYCobrarPedido('${p.id}', ${p.pagado})" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">
                 🏁 Confirmar Entrega
               </button>
             </div>
@@ -1286,14 +1304,14 @@
     }
 
     // ==========================================
-    // ACCIONES DE ESTADO DE PEDIDO
+    // ACCIONES DE ESTADO Y COBRO (SEPARADOS)
     // ==========================================
     async function cambiarEstadoPedido(id, estado) {
       await db.from('pedidos').update({ estado }).eq('id', id);
       cargarPedidos();
     }
 
-    async function entregarPedido(id, yaPagado) {
+    async function entregarYCobrarPedido(id, yaPagado) {
       if (configRestaurante.control_estricto_caja && !yaPagado) {
         const confirmar = confirm('⚠️ Control Estricto de Caja: ¿Confirmas que ya recibiste el pago del cliente en Efectivo o Nequi?');
         if (!confirmar) return;
@@ -1303,7 +1321,54 @@
     }
 
     // ==========================================
-    // 4. GESTIÓN DE PLATOS, EDICIÓN DIARIA Y AGOTADOS (ADMIN)
+    // 4. ÓRDENES DE SALÓN / BARRA PARA MESERO & CAJA
+    // ==========================================
+    function renderOrdenesSalonCaja() {
+      const cont = document.getElementById('listaOrdenesSalonCaja');
+      const badge = document.getElementById('contadorSalonCaja');
+      if (!cont) return;
+
+      const salonActivos = pedidos.filter(p =>
+        p.tipo_entrega !== 'domicilio' &&
+        p.estado !== 'entregado' &&
+        p.estado !== 'cancelado'
+      );
+
+      badge.textContent = `${salonActivos.length} activas`;
+
+      if (!salonActivos.length) {
+        cont.innerHTML = `<p class="text-xs text-zinc-500">No hay órdenes pendientes de entrega o cobro en salón.</p>`;
+        return;
+      }
+
+      cont.innerHTML = salonActivos.map(p => {
+        const listoCocina = p.estado === 'listo';
+        return `
+          <div class="bg-zinc-950 border ${listoCocina ? 'border-emerald-500/70 animate-alert' : 'border-zinc-800'} p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[11px] font-extrabold ${listoCocina ? 'bg-emerald-500/20 text-emerald-400' : 'bg-zinc-800 text-zinc-300'}">
+                  ${p.tipo_entrega === 'mesa' ? '🍽️ MESA ' + p.mesa_numero : '🛍️ PARA LLEVAR'}
+                </span>
+                <span class="text-xs font-mono text-zinc-400">${p.codigo}</span>
+                <span class="text-[11px] font-bold ${listoCocina ? 'text-emerald-400' : 'text-amber-400'}">
+                  ${listoCocina ? '• 🔔 LISTO EN COCINA' : '• En cocina (' + p.estado + ')'}
+                </span>
+              </div>
+              <p class="text-xs text-white font-semibold">${p.cliente_nombre} — ${(p.items || []).map(i => i.nombre).join(', ')}</p>
+              <p class="text-xs text-zinc-400">Total: <strong class="text-white">${cop(p.total)}</strong> • <span class="uppercase font-bold ${p.pagado ? 'text-emerald-400' : 'text-amber-400'}">${p.metodo_pago} (${p.pagado ? 'PAGADO' : 'POR COBRAR'})</span></p>
+            </div>
+
+            <button onclick="entregarYCobrarPedido('${p.id}', ${p.pagado})" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white transition">
+              ${p.pagado ? '🏁 Entregar Orden' : '💰 Cobrar y Entregar'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // GESTIÓN DE PLATOS, EDICIÓN DIARIA Y AGOTADOS (ADMIN)
     // ==========================================
     function renderPlatosAdmin() {
       const lista = document.getElementById('listaAdminPlatos');
