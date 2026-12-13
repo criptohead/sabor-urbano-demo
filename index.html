@@ -173,15 +173,19 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input id="nuevoPlatoDesc" type="text" placeholder="Descripción corta" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
-          <input id="nuevoPlatoOpciones" type="text" placeholder="Opciones (ej: Término 3/4, Bien asado)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="nuevoPlatoOpciones" type="text" placeholder="Opciones (ej: Principio: Frijol, Lenteja | Sopa: Sí, No)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
         </div>
         <button onclick="crearNuevoPlato()" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 font-bold text-sm text-white transition">
           Guardar Plato en Carta
         </button>
       </div>
 
-      <div id="listaAdminPlatos" class="space-y-2">
-        <!-- Lista con switch disponible/agotado -->
+      <div class="bg-zinc-900/60 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-400">
+        💡 <strong class="text-white">Control granular de agotados:</strong> Puedes apagar todo el plato o tocar cualquier ingrediente/opción interna (ej. <span class="text-orange-400">Frijol</span>) para agotarlo sin afectar el resto del menú.
+      </div>
+
+      <div id="listaAdminPlatos" class="space-y-3">
+        <!-- Lista con switch disponible/agotado del plato y de cada sub-opción -->
       </div>
     </section>
 
@@ -239,7 +243,7 @@
     </div>
   </div>
 
-  <!-- MODAL PERSONALIZAR PLATO (SOPORTA MÚLTIPLES GRUPOS) -->
+  <!-- MODAL PERSONALIZAR PLATO (SOPORTA MÚLTIPLES GRUPOS Y SUB-AGOTADOS) -->
   <div id="modalPlato" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-start">
@@ -537,22 +541,26 @@
         return;
       }
 
-      grid.innerHTML = filtrados.map(p => `
-        <div onclick="abrirModalPlato('${p.id}')" class="bg-zinc-900/90 border border-zinc-800 hover:border-orange-500/60 rounded-2xl p-4 flex flex-col justify-between gap-3 cursor-pointer transition active:scale-[0.99]">
-          <div class="space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-orange-400">${p.categoria}</span>
-              <span class="text-sm font-extrabold text-white">${cop(p.precio)}</span>
+      grid.innerHTML = filtrados.map(p => {
+        const agotadas = Array.isArray(p.opciones_agotadas) ? p.opciones_agotadas : [];
+        return `
+          <div onclick="abrirModalPlato('${p.id}')" class="bg-zinc-900/90 border border-zinc-800 hover:border-orange-500/60 rounded-2xl p-4 flex flex-col justify-between gap-3 cursor-pointer transition active:scale-[0.99]">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-orange-400">${p.categoria}</span>
+                <span class="text-sm font-extrabold text-white">${cop(p.precio)}</span>
+              </div>
+              <h3 class="font-bold text-base text-white leading-snug">${p.nombre}</h3>
+              <p class="text-xs text-zinc-400 line-clamp-2">${p.descripcion || ''}</p>
+              ${agotadas.length > 0 ? `<p class="text-[10px] text-amber-400/90 pt-1">⚠️ Agotado hoy: ${agotadas.join(', ')}</p>` : ''}
             </div>
-            <h3 class="font-bold text-base text-white leading-snug">${p.nombre}</h3>
-            <p class="text-xs text-zinc-400 line-clamp-2">${p.descripcion || ''}</p>
+            <div class="flex items-center justify-between pt-2 border-t border-zinc-800/80">
+              <span class="text-[11px] text-zinc-500">${(p.opciones && p.opciones.length) ? 'Personalizable' : 'Listo para pedir'}</span>
+              <span class="px-3 py-1 rounded-lg bg-orange-500/15 text-orange-400 text-xs font-bold">+ Agregar</span>
+            </div>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-zinc-800/80">
-            <span class="text-[11px] text-zinc-500">${(p.opciones && p.opciones.length) ? 'Personalizable' : 'Listo para pedir'}</span>
-            <span class="px-3 py-1 rounded-lg bg-orange-500/15 text-orange-400 text-xs font-bold">+ Agregar</span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     // Parseo inteligente de opciones (soporta 1 grupo simple o múltiples grupos "Grupo: op1, op2")
@@ -584,20 +592,35 @@
 
       const boxOpciones = document.getElementById('modalPlatoOpcionesBox');
       const grupos = parsearGruposOpciones(platoEnModal.opciones);
+      const agotadas = Array.isArray(platoEnModal.opciones_agotadas) ? platoEnModal.opciones_agotadas : [];
 
       if (grupos.length > 0) {
         boxOpciones.classList.remove('hidden');
         boxOpciones.innerHTML = grupos.map((g, gIdx) => {
-          seleccionesPorGrupo[gIdx] = { titulo: g.titulo, valor: g.items[0] || '' };
+          // Buscar la primera opción NO agotada del grupo como selección por defecto
+          const primeraDisponible = g.items.find(op => !agotadas.includes(op)) || '';
+          seleccionesPorGrupo[gIdx] = { titulo: g.titulo, valor: primeraDisponible };
+
           return `
             <div class="space-y-1.5">
               <label class="text-[11px] font-bold uppercase tracking-wider text-orange-400">${g.titulo}:</label>
               <div class="flex flex-wrap gap-2">
-                ${g.items.map((op, i) => `
-                  <button type="button" onclick="seleccionarOpcionGrupo(${gIdx}, '${op.replace(/'/g, "\\'")}', this)" class="grupo-btn-${gIdx} px-3 py-1.5 rounded-xl text-xs font-bold border transition ${i === 0 ? 'bg-orange-500 text-white border-orange-500' : 'bg-zinc-950 text-zinc-300 border-zinc-800'}">
-                    ${op}
-                  </button>
-                `).join('')}
+                ${g.items.map(op => {
+                  const estaAgotada = agotadas.includes(op);
+                  const esSeleccionada = !estaAgotada && op === primeraDisponible;
+                  if (estaAgotada) {
+                    return `
+                      <button type="button" disabled class="px-3 py-1.5 rounded-xl text-xs font-bold border border-zinc-800/60 bg-zinc-950/50 text-zinc-600 line-through cursor-not-allowed">
+                        ${op} (Agotado)
+                      </button>
+                    `;
+                  }
+                  return `
+                    <button type="button" onclick="seleccionarOpcionGrupo(${gIdx}, '${op.replace(/'/g, "\\'")}', this)" class="grupo-btn-${gIdx} px-3 py-1.5 rounded-xl text-xs font-bold border transition ${esSeleccionada ? 'bg-orange-500 text-white border-orange-500' : 'bg-zinc-950 text-zinc-300 border-zinc-800'}">
+                      ${op}
+                    </button>
+                  `;
+                }).join('')}
               </div>
             </div>
           `;
@@ -630,6 +653,7 @@
         resumenOpcion = seleccionesPorGrupo[0].valor;
       } else if (claves.length > 0) {
         resumenOpcion = claves
+          .filter(k => seleccionesPorGrupo[k].valor)
           .map(k => `${seleccionesPorGrupo[k].titulo}: ${seleccionesPorGrupo[k].valor}`)
           .join(' • ');
       }
@@ -951,21 +975,61 @@
 
     function renderPlatosAdmin() {
       const lista = document.getElementById('listaAdminPlatos');
-      lista.innerHTML = platos.map(p => `
-        <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 p-3 rounded-xl">
-          <div>
-            <p class="text-sm font-bold text-white">${p.nombre} <span class="text-xs text-orange-400">(${cop(p.precio)})</span></p>
-            <p class="text-[11px] text-zinc-400">${p.categoria}</p>
+      lista.innerHTML = platos.map(p => {
+        const grupos = parsearGruposOpciones(p.opciones);
+        const agotadas = Array.isArray(p.opciones_agotadas) ? p.opciones_agotadas : [];
+
+        return `
+          <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-bold text-white">${p.nombre} <span class="text-xs text-orange-400">(${cop(p.precio)})</span></p>
+                <p class="text-[11px] text-zinc-400">${p.categoria}</p>
+              </div>
+              <button onclick="toggleDisponibilidadPlato('${p.id}', ${!p.disponible})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${p.disponible ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-red-500/20 text-red-400 border border-red-500/40'}">
+                ${p.disponible ? 'Plato Disponible' : 'Plato Agotado'}
+              </button>
+            </div>
+
+            ${grupos.length > 0 ? `
+              <div class="pt-2 border-t border-zinc-800/80 space-y-2">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Toca una sub-opción para marcarla agotada o disponible:</p>
+                ${grupos.map(g => `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-semibold text-zinc-400 mr-1">${g.titulo}:</span>
+                    ${g.items.map(op => {
+                      const estaAgotada = agotadas.includes(op);
+                      return `
+                        <button onclick="toggleSubOpcionAgotada('${p.id}', '${op.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${estaAgotada ? 'bg-red-500/20 text-red-400 border-red-500/40 line-through' : 'bg-zinc-950 text-emerald-300 border-zinc-800 hover:border-emerald-500/50'}">
+                          ${estaAgotada ? '✕ ' + op : '✓ ' + op}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
           </div>
-          <button onclick="toggleDisponibilidadPlato('${p.id}', ${!p.disponible})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${p.disponible ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-red-500/20 text-red-400 border border-red-500/40'}">
-            ${p.disponible ? 'Disponible' : 'Agotado'}
-          </button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function toggleDisponibilidadPlato(id, disponible) {
       await db.from('platos').update({ disponible }).eq('id', id);
+      cargarPlatos();
+    }
+
+    async function toggleSubOpcionAgotada(platoId, subOpcion) {
+      const plato = platos.find(p => p.id === platoId);
+      if (!plato) return;
+      const actuales = Array.isArray(plato.opciones_agotadas) ? [...plato.opciones_agotadas] : [];
+      const idx = actuales.indexOf(subOpcion);
+      if (idx === -1) {
+        actuales.push(subOpcion);
+      } else {
+        actuales.splice(idx, 1);
+      }
+      await db.from('platos').update({ opciones_agotadas: actuales }).eq('id', platoId);
       cargarPlatos();
     }
 
@@ -979,7 +1043,7 @@
       if (!nombre || !precio) return alert('Nombre y precio son obligatorios.');
       const opciones = opcionesRaw ? opcionesRaw.split('|').map(s => s.trim()).filter(Boolean) : [];
 
-      await db.from('platos').insert([{ nombre, categoria, precio, descripcion, opciones, disponible: true }]);
+      await db.from('platos').insert([{ nombre, categoria, precio, descripcion, opciones, opciones_agotadas: [], disponible: true }]);
       document.getElementById('nuevoPlatoNombre').value = '';
       document.getElementById('nuevoPlatoPrecio').value = '';
       document.getElementById('nuevoPlatoDesc').value = '';
