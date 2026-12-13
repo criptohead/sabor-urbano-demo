@@ -173,7 +173,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input id="nuevoPlatoDesc" type="text" placeholder="Descripción corta" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
-          <input id="nuevoPlatoOpciones" type="text" placeholder="Opciones separadas por coma (ej: Término 3/4, Bien asado)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
+          <input id="nuevoPlatoOpciones" type="text" placeholder="Opciones (ej: Término 3/4, Bien asado)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
         </div>
         <button onclick="crearNuevoPlato()" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 font-bold text-sm text-white transition">
           Guardar Plato en Carta
@@ -239,9 +239,9 @@
     </div>
   </div>
 
-  <!-- MODAL PERSONALIZAR PLATO -->
+  <!-- MODAL PERSONALIZAR PLATO (SOPORTA MÚLTIPLES GRUPOS) -->
   <div id="modalPlato" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-5 space-y-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-start">
         <div>
           <h3 id="modalPlatoNombre" class="font-extrabold text-lg text-white">Nombre Plato</h3>
@@ -251,9 +251,8 @@
       </div>
       <p id="modalPlatoDesc" class="text-xs text-zinc-400"></p>
 
-      <div id="modalPlatoOpcionesBox" class="space-y-2">
-        <label class="text-xs font-bold uppercase text-zinc-400">Elige tu preferencia:</label>
-        <div id="modalPlatoOpcionesLista" class="flex flex-wrap gap-2"></div>
+      <div id="modalPlatoOpcionesBox" class="space-y-3">
+        <!-- Grupos de opciones dinámicos -->
       </div>
 
       <div class="space-y-1">
@@ -383,7 +382,7 @@
     let mesaSeleccionada = null;
     let carrito = [];
     let platoEnModal = null;
-    let opcionSeleccionadaModal = '';
+    let seleccionesPorGrupo = {};
     let metodoPagoSeleccionado = 'efectivo';
     let clienteBilleteraActivo = null;
     let adminAutenticado = false;
@@ -556,6 +555,22 @@
       `).join('');
     }
 
+    // Parseo inteligente de opciones (soporta 1 grupo simple o múltiples grupos "Grupo: op1, op2")
+    function parsearGruposOpciones(ops) {
+      if (!Array.isArray(ops) || ops.length === 0) return [];
+      const tieneGrupos = ops.some(item => typeof item === 'string' && item.includes(':'));
+      if (!tieneGrupos) {
+        return [{ titulo: 'Elige tu preferencia', items: ops }];
+      }
+      return ops.map(item => {
+        const idx = item.indexOf(':');
+        if (idx === -1) return { titulo: 'Opción', items: [item.trim()] };
+        const titulo = item.slice(0, idx).trim();
+        const items = item.slice(idx + 1).split(',').map(s => s.trim()).filter(Boolean);
+        return { titulo, items };
+      });
+    }
+
     function abrirModalPlato(id) {
       if (!configRestaurante.abierto) return alert('El restaurante se encuentra cerrado en este momento.');
       platoEnModal = platos.find(p => p.id === id);
@@ -565,43 +580,65 @@
       document.getElementById('modalPlatoPrecio').textContent = cop(platoEnModal.precio);
       document.getElementById('modalPlatoDesc').textContent = platoEnModal.descripcion || '';
       document.getElementById('modalPlatoNota').value = '';
-      opcionSeleccionadaModal = '';
+      seleccionesPorGrupo = {};
 
       const boxOpciones = document.getElementById('modalPlatoOpcionesBox');
-      const listaOpciones = document.getElementById('modalPlatoOpcionesLista');
-      const ops = Array.isArray(platoEnModal.opciones) ? platoEnModal.opciones : [];
+      const grupos = parsearGruposOpciones(platoEnModal.opciones);
 
-      if (ops.length > 0) {
+      if (grupos.length > 0) {
         boxOpciones.classList.remove('hidden');
-        opcionSeleccionadaModal = ops[0];
-        listaOpciones.innerHTML = ops.map((op, i) => `
-          <button type="button" onclick="seleccionarOpcionModal('${op}', this)" class="opcion-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${i === 0 ? 'bg-orange-500 text-white border-orange-500' : 'bg-zinc-950 text-zinc-300 border-zinc-800'}">
-            ${op}
-          </button>
-        `).join('');
+        boxOpciones.innerHTML = grupos.map((g, gIdx) => {
+          seleccionesPorGrupo[gIdx] = { titulo: g.titulo, valor: g.items[0] || '' };
+          return `
+            <div class="space-y-1.5">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-orange-400">${g.titulo}:</label>
+              <div class="flex flex-wrap gap-2">
+                ${g.items.map((op, i) => `
+                  <button type="button" onclick="seleccionarOpcionGrupo(${gIdx}, '${op.replace(/'/g, "\\'")}', this)" class="grupo-btn-${gIdx} px-3 py-1.5 rounded-xl text-xs font-bold border transition ${i === 0 ? 'bg-orange-500 text-white border-orange-500' : 'bg-zinc-950 text-zinc-300 border-zinc-800'}">
+                    ${op}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
       } else {
         boxOpciones.classList.add('hidden');
+        boxOpciones.innerHTML = '';
       }
 
       document.getElementById('modalPlato').classList.remove('hidden');
     }
 
-    function seleccionarOpcionModal(op, btn) {
-      opcionSeleccionadaModal = op;
-      document.querySelectorAll('.opcion-btn').forEach(b => {
-        b.className = 'opcion-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-zinc-950 text-zinc-300 border-zinc-800';
+    function seleccionarOpcionGrupo(gIdx, op, btn) {
+      if (seleccionesPorGrupo[gIdx]) {
+        seleccionesPorGrupo[gIdx].valor = op;
+      }
+      document.querySelectorAll(`.grupo-btn-${gIdx}`).forEach(b => {
+        b.className = `grupo-btn-${gIdx} px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-zinc-950 text-zinc-300 border-zinc-800`;
       });
-      btn.className = 'opcion-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-orange-500 text-white border-orange-500';
+      btn.className = `grupo-btn-${gIdx} px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-orange-500 text-white border-orange-500`;
     }
 
     function confirmarAgregarPlato() {
       if (!platoEnModal) return;
       const nota = document.getElementById('modalPlatoNota').value.trim();
+      const claves = Object.keys(seleccionesPorGrupo);
+      let resumenOpcion = '';
+
+      if (claves.length === 1 && seleccionesPorGrupo[0].titulo === 'Elige tu preferencia') {
+        resumenOpcion = seleccionesPorGrupo[0].valor;
+      } else if (claves.length > 0) {
+        resumenOpcion = claves
+          .map(k => `${seleccionesPorGrupo[k].titulo}: ${seleccionesPorGrupo[k].valor}`)
+          .join(' • ');
+      }
+
       carrito.push({
         id: platoEnModal.id,
         nombre: platoEnModal.nombre,
         precio: Number(platoEnModal.precio),
-        opcion: opcionSeleccionadaModal,
+        opcion: resumenOpcion,
         nota
       });
       cerrarModal('modalPlato');
@@ -802,6 +839,7 @@
       } else {
         vCliente.classList.add('hidden');
         vAdmin.classList.remove('hidden');
+        cargarPedidos();
         cargarRecargasAdmin();
       }
     }
@@ -823,7 +861,10 @@
         const btn = document.getElementById('tabAdmin' + t.charAt(0).toUpperCase() + t.slice(1));
         btn.className = t === tab ? 'px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400';
       });
-      if (tab === 'caja') cargarRecargasAdmin();
+      if (tab === 'caja') {
+        cargarPedidos();
+        cargarRecargasAdmin();
+      }
     }
 
     function renderMesasAdmin() {
@@ -872,7 +913,7 @@
               ${(p.items || []).map(i => `
                 <div class="text-xs">
                   <span class="font-bold text-white">• ${i.nombre}</span>
-                  ${i.opcion ? `<span class="text-orange-400"> (${i.opcion})</span>` : ''}
+                  ${i.opcion ? `<p class="text-[11px] text-orange-400 pl-3">${i.opcion}</p>` : ''}
                   ${i.nota ? `<p class="text-[11px] text-amber-300 pl-3">Nota: ${i.nota}</p>` : ''}
                 </div>
               `).join('')}
@@ -896,6 +937,7 @@
 
     async function cambiarEstadoPedido(id, estado) {
       await db.from('pedidos').update({ estado }).eq('id', id);
+      cargarPedidos();
     }
 
     async function entregarPedido(id, yaPagado) {
@@ -904,6 +946,7 @@
         if (!confirmar) return;
       }
       await db.from('pedidos').update({ estado: 'entregado', pagado: true }).eq('id', id);
+      cargarPedidos();
     }
 
     function renderPlatosAdmin() {
@@ -923,6 +966,7 @@
 
     async function toggleDisponibilidadPlato(id, disponible) {
       await db.from('platos').update({ disponible }).eq('id', id);
+      cargarPlatos();
     }
 
     async function crearNuevoPlato() {
@@ -933,22 +977,25 @@
       const opcionesRaw = document.getElementById('nuevoPlatoOpciones').value.trim();
 
       if (!nombre || !precio) return alert('Nombre y precio son obligatorios.');
-      const opciones = opcionesRaw ? opcionesRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const opciones = opcionesRaw ? opcionesRaw.split('|').map(s => s.trim()).filter(Boolean) : [];
 
       await db.from('platos').insert([{ nombre, categoria, precio, descripcion, opciones, disponible: true }]);
       document.getElementById('nuevoPlatoNombre').value = '';
       document.getElementById('nuevoPlatoPrecio').value = '';
       document.getElementById('nuevoPlatoDesc').value = '';
       document.getElementById('nuevoPlatoOpciones').value = '';
+      cargarPlatos();
       alert('Plato agregado al menú.');
     }
 
     async function toggleEstadoRestaurante() {
       await db.from('restaurante_config').update({ abierto: !configRestaurante.abierto }).eq('id', 1);
+      cargarConfig();
     }
 
     async function toggleControlEstricto() {
       await db.from('restaurante_config').update({ control_estricto_caja: !configRestaurante.control_estricto_caja }).eq('id', 1);
+      cargarConfig();
     }
 
     function calcularKPIsCaja() {
