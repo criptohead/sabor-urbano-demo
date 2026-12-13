@@ -64,7 +64,6 @@
        ========================================== -->
   <main id="vistaCliente" class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
 
-    <!-- SELECTOR DE MODALIDAD: EN MESA / PARA LLEVAR / DOMICILIO -->
     <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">¿Cómo deseas tu pedido?</span>
@@ -83,11 +82,9 @@
         </button>
       </div>
 
-      <!-- Selector rápido de mesas -->
       <div id="contenedorMesas" class="pt-1 space-y-2">
         <div id="listaMesasCliente" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
-        <!-- Acciones rápidas de mesa -->
         <div id="accionesMesaRapida" class="hidden grid-cols-2 gap-2 pt-2 border-t border-zinc-800">
           <button onclick="accionMesa('llamando_mesero')" class="py-2 px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/25 transition">
             🙋 Llamar al Mesero
@@ -98,21 +95,17 @@
         </div>
       </div>
 
-      <!-- Aviso rápido de domicilio -->
       <div id="contenedorInfoDomicilio" class="hidden pt-1 text-xs text-zinc-400 bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-2.5">
         🛵 Entrega a domicilio en Fusagasugá. Te pediremos tu dirección y WhatsApp al confirmar el carrito.
       </div>
     </section>
 
-    <!-- FILTRO DE CATEGORÍAS -->
     <nav id="tabsCategorias" class="flex gap-2 overflow-x-auto no-scrollbar py-1"></nav>
 
-    <!-- LISTADO DE PLATOS -->
     <section id="gridPlatos" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
       <div class="col-span-full text-center py-10 text-zinc-500 text-sm">Cargando carta del restaurante...</div>
     </section>
 
-    <!-- SEGUIMIENTO DE PEDIDO ACTIVO DEL CLIENTE -->
     <section id="bannerPedidoActivo" class="hidden bg-zinc-900 border-2 border-orange-500/60 rounded-2xl p-4 space-y-2 animate-alert">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold uppercase text-orange-400">🔥 Estado de tu pedido</span>
@@ -138,10 +131,8 @@
       </span>
     </div>
 
-    <!-- Alertas de Mesas en Salón -->
     <div id="panelAlertasMesasCocina" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
 
-    <!-- Pestañas Cocina: Comandas vs Agotados -->
     <div class="flex gap-2 border-b border-zinc-800 pb-2">
       <button onclick="cambiarTabCocina('comandas')" id="tabCocinaComandas" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white">
         🔥 Comandas Activas
@@ -151,10 +142,8 @@
       </button>
     </div>
 
-    <!-- SUB-VISTA COCINA 1: COMANDAS -->
     <section id="subVistaCocinaComandas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
 
-    <!-- SUB-VISTA COCINA 2: AGOTADOS GRANULARES -->
     <section id="subVistaCocinaAgotados" class="hidden space-y-3">
       <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-400">
         ⚡ Toca cualquier plato o ingrediente (ej. <span class="text-orange-400 font-semibold">Frijol</span>, <span class="text-orange-400 font-semibold">Sopa del día</span>) para agotarlo al instante en la carta de los clientes.
@@ -188,7 +177,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
       <div>
         <h2 class="font-extrabold text-lg text-white">👑 Panel Administración, Mesero & Caja</h2>
-        <p class="text-xs text-zinc-400">Entrega en Salón, Recaudo de Caja, Menú Diario y Enlaces</p>
+        <p class="text-xs text-zinc-400">Entrega en Salón, Cuadre de Caja & Domicilios, Menú Diario</p>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="toggleEstadoRestaurante()" id="btnToggleAbierto" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">
@@ -197,7 +186,6 @@
       </div>
     </div>
 
-    <!-- Alertas de Mesas en Tiempo Real también visibles para Mesero / Caja -->
     <div id="panelAlertasMesasAdmin" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
 
     <!-- Tabs Admin -->
@@ -216,10 +204,10 @@
       </button>
     </div>
 
-    <!-- SUB-VISTA ADMIN 1: DESPACHO MESERO, CAJA POR PERÍODO Y RECARGAS -->
+    <!-- SUB-VISTA ADMIN 1: DESPACHO MESERO, CAJA DETALLADA (SALÓN + DOMICILIOS) Y RECARGAS -->
     <section id="subVistaCaja" class="space-y-4">
 
-      <!-- Pedidos activos de Salón / Para Llevar (Listos en cocina o pendientes de cobro) -->
+      <!-- Órdenes de Salón / Barra pendientes de entrega o cobro -->
       <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-sm text-white">🔔 Órdenes de Salón & Barra (Entregar / Cobrar)</h3>
@@ -230,7 +218,7 @@
       
       <!-- Selector de Período de Ventas -->
       <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 p-3 rounded-2xl">
-        <span class="text-xs font-bold text-zinc-400 pl-1">📊 Ver ventas cobradas de:</span>
+        <span class="text-xs font-bold text-zinc-400 pl-1">📊 Ver cuadre de caja de:</span>
         <div class="flex gap-1.5">
           <button onclick="cambiarPeriodoCaja('dia')" id="btnPeriodoDia" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white transition">Hoy</button>
           <button onclick="cambiarPeriodoCaja('semana')" id="btnPeriodoSemana" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition">Semana</button>
@@ -239,22 +227,57 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-2xl">
-          <p id="labelPeriodoVentas" class="text-[11px] text-zinc-400">Ventas Hoy (0 ped.)</p>
-          <p id="kpiTotalVentas" class="text-lg font-extrabold text-white mt-1">$0</p>
+      <!-- BLOQUE 1: VENTAS GENERALES & SALÓN / BARRA -->
+      <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">🍽️ Ventas Salón / Barra & Total General</h3>
+          <span id="labelPeriodoVentas" class="text-[11px] font-bold text-orange-400">Hoy (0 ped.)</span>
         </div>
-        <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-2xl">
-          <p class="text-[11px] text-zinc-400">Efectivo</p>
-          <p id="kpiEfectivo" class="text-lg font-extrabold text-emerald-400 mt-1">$0</p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+            <p class="text-[11px] text-zinc-400">Ventas Totales</p>
+            <p id="kpiTotalVentas" class="text-lg font-extrabold text-white mt-0.5">$0</p>
+          </div>
+          <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+            <p class="text-[11px] text-zinc-400">Efectivo Salón</p>
+            <p id="kpiEfectivo" class="text-lg font-extrabold text-emerald-400 mt-0.5">$0</p>
+          </div>
+          <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+            <p class="text-[11px] text-zinc-400">Nequi / TuLlave</p>
+            <p id="kpiNequi" class="text-lg font-extrabold text-purple-400 mt-0.5">$0</p>
+          </div>
+          <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+            <p class="text-[11px] text-zinc-400">Billetera TapGo</p>
+            <p id="kpiBilletera" class="text-lg font-extrabold text-orange-400 mt-0.5">$0</p>
+          </div>
         </div>
-        <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-2xl">
-          <p class="text-[11px] text-zinc-400">Nequi / Llave</p>
-          <p id="kpiNequi" class="text-lg font-extrabold text-purple-400 mt-1">$0</p>
+      </div>
+
+      <!-- BLOQUE 2: CUADRE EXCLUSIVO DOMICILIOS -->
+      <div class="bg-zinc-900/70 border border-blue-500/30 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-300">🛵 Cuadre Domicilios (Ruta)</h3>
+          <span id="labelDomiciliosCount" class="text-[11px] font-bold text-blue-300">0 domicilios</span>
         </div>
-        <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-2xl">
-          <p class="text-[11px] text-zinc-400">Billetera TapGo</p>
-          <p id="kpiBilletera" class="text-lg font-extrabold text-orange-400 mt-1">$0</p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+            <p class="text-[11px] text-zinc-400">Total Domicilios</p>
+            <p id="kpiDomTotal" class="text-lg font-extrabold text-blue-300 mt-0.5">$0</p>
+          </div>
+          <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+            <p class="text-[11px] text-zinc-400">Dom. Efectivo</p>
+            <p id="kpiDomEfectivo" class="text-lg font-extrabold text-emerald-400 mt-0.5">$0</p>
+          </div>
+          <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+            <p class="text-[11px] text-zinc-400">Dom. Nequi / TuLlave</p>
+            <p id="kpiDomNequi" class="text-lg font-extrabold text-purple-400 mt-0.5">$0</p>
+          </div>
+          <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+            <p class="text-[11px] text-zinc-400">Dom. TapGo</p>
+            <p id="kpiDomBilletera" class="text-lg font-extrabold text-orange-400 mt-0.5">$0</p>
+          </div>
         </div>
       </div>
 
@@ -265,7 +288,7 @@
             Activo
           </button>
         </div>
-        <p class="text-xs text-zinc-400">Exige confirmar recaudo en efectivo o Nequi antes de cerrar cualquier pedido.</p>
+        <p class="text-xs text-zinc-400">Exige confirmar recaudo en efectivo o Nequi/TuLlave antes de cerrar cualquier pedido.</p>
       </div>
 
       <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
@@ -312,8 +335,21 @@
       <div id="listaAdminPlatos" class="space-y-3"></div>
     </section>
 
-    <!-- SUB-VISTA ADMIN 3: HISTORIAL GENERAL DE PEDIDOS -->
-    <section id="subVistaPedidos" class="hidden space-y-3">
+    <!-- SUB-VISTA ADMIN 3: HISTORIAL GENERAL DE PEDIDOS FILTRADO POR PERÍODO -->
+    <section id="subVistaPedidos" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 p-3 rounded-2xl">
+        <div>
+          <span class="text-xs font-bold text-zinc-400 block">📦 Filtrar historial por:</span>
+          <span id="resumenHistorialPeriodo" class="text-xs font-extrabold text-orange-400">Hoy: 0 pedidos • $0</span>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="cambiarPeriodoHistorial('dia')" id="btnHistDia" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white transition">Hoy</button>
+          <button onclick="cambiarPeriodoHistorial('semana')" id="btnHistSemana" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition">Semana</button>
+          <button onclick="cambiarPeriodoHistorial('mes')" id="btnHistMes" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition">Mes</button>
+          <button onclick="cambiarPeriodoHistorial('anio')" id="btnHistAnio" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition">Año</button>
+        </div>
+      </div>
+
       <div id="listaHistorialAdmin" class="space-y-2.5"></div>
     </section>
 
@@ -440,13 +476,13 @@
           <label class="text-xs font-bold uppercase text-zinc-400">Método de Pago:</label>
           <div class="grid grid-cols-3 gap-2">
             <button onclick="seleccionarMetodoPago('efectivo')" id="pagoEfectivo" class="py-2 rounded-xl text-xs font-bold border border-orange-500 bg-orange-500/20 text-orange-300">💵 Efectivo</button>
-            <button onclick="seleccionarMetodoPago('nequi')" id="pagoNequi" class="py-2 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-950 text-zinc-400">📱 Nequi/Llave</button>
+            <button onclick="seleccionarMetodoPago('nequi')" id="pagoNequi" class="py-2 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-950 text-zinc-400">📱 Nequi/TuLlave</button>
             <button onclick="seleccionarMetodoPago('billetera')" id="pagoBilletera" class="py-2 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-950 text-zinc-400">💳 Billetera</button>
           </div>
         </div>
 
         <div id="infoNequiBox" class="hidden bg-purple-950/30 border border-purple-500/30 rounded-xl p-3 text-xs space-y-1">
-          <p class="text-purple-300 font-bold">Transfiere a Nequi o Llave Bre-B:</p>
+          <p class="text-purple-300 font-bold">Transfiere a Nequi o TuLlave Bre-B:</p>
           <p class="text-white font-mono text-sm" id="textoNequiConfig">3174919539 • @3174919539</p>
           <p class="text-zinc-400 text-[11px]">Muestra el comprobante al mesero, en barra o al domiciliario.</p>
         </div>
@@ -498,7 +534,7 @@
         </div>
 
         <div class="space-y-2">
-          <label class="text-xs font-bold text-zinc-400">Solicitar Recarga Rápida (Nequi / Llave):</label>
+          <label class="text-xs font-bold text-zinc-400">Solicitar Recarga Rápida (Nequi / TuLlave):</label>
           <div class="flex gap-2">
             <input id="montoRecargaInput" type="number" placeholder="Ej: 50000" class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white" />
             <button onclick="solicitarRecarga()" class="px-4 py-2 rounded-xl bg-emerald-600 font-bold text-xs text-white">Recargar</button>
@@ -578,9 +614,25 @@
     let rolActivo = 'cliente';
     let rolPendienteAuth = null;
     let periodoCajaActivo = 'dia';
+    let periodoHistorialActivo = 'dia';
     let pedidoActivoId = localStorage.getItem('tapgo_rest_pedido_activo') || null;
 
     const cop = (valor) => '$' + Number(valor || 0).toLocaleString('es-CO');
+
+    // Helper para filtrar fechas por período (dia, semana, mes, anio)
+    function obtenerFechaCorte(periodo) {
+      const ahora = new Date();
+      const inicioDia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+      if (periodo === 'dia') return inicioDia;
+      if (periodo === 'semana') {
+        const inicioSemana = new Date(inicioDia);
+        inicioSemana.setDate(inicioDia.getDate() - inicioDia.getDay());
+        return inicioSemana;
+      }
+      if (periodo === 'mes') return new Date(ahora.getFullYear(), ahora.getMonth(), 1);
+      if (periodo === 'anio') return new Date(ahora.getFullYear(), 0, 1);
+      return inicioDia;
+    }
 
     // Inicialización
     async function iniciarApp() {
@@ -746,7 +798,7 @@
     }
 
     async function cargarPedidos() {
-      const { data } = await db.from('pedidos').select('*').order('creado_en', { ascending: false }).limit(500);
+      const { data } = await db.from('pedidos').select('*').order('creado_en', { ascending: false }).limit(1000);
       if (data) {
         pedidos = data;
         renderComandasCocina();
@@ -1146,7 +1198,6 @@
 
     function renderComandasCocina() {
       const cont = document.getElementById('subVistaCocinaComandas');
-      // Cocina ve pedidos en 'pendiente', 'preparando' y los 'listo' esperando retiro del mesero/domiciliario
       const activos = pedidos.filter(p => p.estado !== 'entregado' && p.estado !== 'cancelado');
 
       document.getElementById('contadorComandasCocina').textContent = `${activos.length} en cocina/barra`;
@@ -1190,7 +1241,6 @@
               </div>
             </div>
 
-            <!-- Botones exclusivos de Cocina: Sin tocar caja ni cobros -->
             <div class="pt-2 border-t border-zinc-800 grid grid-cols-2 gap-2">
               <button onclick="cambiarEstadoPedido('${p.id}', 'preparando')" class="py-2.5 rounded-xl text-xs font-bold transition ${enFogon ? 'bg-amber-500 text-black' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
                 🔥 En Fogón
@@ -1204,7 +1254,6 @@
       }).join('');
     }
 
-    // Vista rápida de agotados exclusiva para Cocina
     function renderPlatosCocinaAgotados() {
       const lista = document.getElementById('listaCocinaAgotados');
       if (!lista) return;
@@ -1313,7 +1362,7 @@
 
     async function entregarYCobrarPedido(id, yaPagado) {
       if (configRestaurante.control_estricto_caja && !yaPagado) {
-        const confirmar = confirm('⚠️ Control Estricto de Caja: ¿Confirmas que ya recibiste el pago del cliente en Efectivo o Nequi?');
+        const confirmar = confirm('⚠️ Control Estricto de Caja: ¿Confirmas que ya recibiste el pago del cliente en Efectivo o Nequi/TuLlave?');
         if (!confirmar) return;
       }
       await db.from('pedidos').update({ estado: 'entregado', pagado: true }).eq('id', id);
@@ -1520,7 +1569,7 @@
     }
 
     // ==========================================
-    // REPORTES DE CAJA & CONFIG ADMIN
+    // REPORTES DE CAJA (SALÓN + DOMICILIOS) & HISTORIAL POR PERÍODO
     // ==========================================
     function cambiarTabAdmin(tab) {
       ['caja', 'menu', 'pedidos', 'enlaces'].forEach(t => {
@@ -1531,6 +1580,9 @@
       if (tab === 'caja') {
         cargarPedidos();
         cargarRecargasAdmin();
+      }
+      if (tab === 'pedidos') {
+        renderHistorialAdmin();
       }
     }
 
@@ -1546,65 +1598,98 @@
     }
 
     function calcularKPIsCaja() {
-      const ahora = new Date();
-      const inicioDia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-      const inicioSemana = new Date(inicioDia);
-      inicioSemana.setDate(inicioDia.getDate() - inicioDia.getDay());
-      const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
-      const inicioAnio = new Date(ahora.getFullYear(), 0, 1);
+      const textosPeriodo = { dia: 'Hoy', semana: 'Semana', mes: 'Mes', anio: 'Año' };
+      const fechaCorte = obtenerFechaCorte(periodoCajaActivo);
 
-      const limites = {
-        dia: inicioDia,
-        semana: inicioSemana,
-        mes: inicioMes,
-        anio: inicioAnio
-      };
-
-      const textosPeriodo = {
-        dia: 'Ventas Hoy',
-        semana: 'Ventas Semana',
-        mes: 'Ventas Mes',
-        anio: 'Ventas Año'
-      };
-
-      const fechaCorte = limites[periodoCajaActivo] || inicioDia;
-
-      const pagados = pedidos.filter(p => {
+      const pagadosPeriodo = pedidos.filter(p => {
         if (!p.pagado || p.estado === 'cancelado') return false;
-        const fechaPedido = new Date(p.creado_en);
-        return fechaPedido >= fechaCorte;
+        return new Date(p.creado_en) >= fechaCorte;
       });
 
-      const total = pagados.reduce((acc, p) => acc + Number(p.total), 0);
-      const efectivo = pagados.filter(p => p.metodo_pago === 'efectivo').reduce((acc, p) => acc + Number(p.total), 0);
-      const nequi = pagados.filter(p => p.metodo_pago === 'nequi').reduce((acc, p) => acc + Number(p.total), 0);
-      const billetera = pagados.filter(p => p.metodo_pago === 'billetera').reduce((acc, p) => acc + Number(p.total), 0);
+      // Total general (Salón + Barra + Domicilios)
+      const totalGeneral = pagadosPeriodo.reduce((acc, p) => acc + Number(p.total), 0);
 
-      document.getElementById('labelPeriodoVentas').textContent = `${textosPeriodo[periodoCajaActivo]} (${pagados.length} ped.)`;
-      document.getElementById('kpiTotalVentas').textContent = cop(total);
-      document.getElementById('kpiEfectivo').textContent = cop(efectivo);
-      document.getElementById('kpiNequi').textContent = cop(nequi);
-      document.getElementById('kpiBilletera').textContent = cop(billetera);
+      // Desglose Salón / Para Llevar
+      const soloSalon = pagadosPeriodo.filter(p => p.tipo_entrega !== 'domicilio');
+      const efectivoSalon = soloSalon.filter(p => p.metodo_pago === 'efectivo').reduce((acc, p) => acc + Number(p.total), 0);
+      const nequiSalon = soloSalon.filter(p => p.metodo_pago === 'nequi').reduce((acc, p) => acc + Number(p.total), 0);
+      const billeteraSalon = soloSalon.filter(p => p.metodo_pago === 'billetera').reduce((acc, p) => acc + Number(p.total), 0);
+
+      // Desglose Exclusivo Domicilios
+      const soloDomicilios = pagadosPeriodo.filter(p => p.tipo_entrega === 'domicilio');
+      const domTotal = soloDomicilios.reduce((acc, p) => acc + Number(p.total), 0);
+      const domEfectivo = soloDomicilios.filter(p => p.metodo_pago === 'efectivo').reduce((acc, p) => acc + Number(p.total), 0);
+      const domNequi = soloDomicilios.filter(p => p.metodo_pago === 'nequi').reduce((acc, p) => acc + Number(p.total), 0);
+      const domBilletera = soloDomicilios.filter(p => p.metodo_pago === 'billetera').reduce((acc, p) => acc + Number(p.total), 0);
+
+      // Pintar Bloque 1
+      document.getElementById('labelPeriodoVentas').textContent = `${textosPeriodo[periodoCajaActivo]} (${pagadosPeriodo.length} ped.)`;
+      document.getElementById('kpiTotalVentas').textContent = cop(totalGeneral);
+      document.getElementById('kpiEfectivo').textContent = cop(efectivoSalon);
+      document.getElementById('kpiNequi').textContent = cop(nequiSalon);
+      document.getElementById('kpiBilletera').textContent = cop(billeteraSalon);
+
+      // Pintar Bloque 2 (Domicilios)
+      document.getElementById('labelDomiciliosCount').textContent = `${soloDomicilios.length} domicilios`;
+      document.getElementById('kpiDomTotal').textContent = cop(domTotal);
+      document.getElementById('kpiDomEfectivo').textContent = cop(domEfectivo);
+      document.getElementById('kpiDomNequi').textContent = cop(domNequi);
+      document.getElementById('kpiDomBilletera').textContent = cop(domBilletera);
+    }
+
+    function cambiarPeriodoHistorial(periodo) {
+      periodoHistorialActivo = periodo;
+      ['dia', 'semana', 'mes', 'anio'].forEach(p => {
+        const btn = document.getElementById('btnHist' + p.charAt(0).toUpperCase() + p.slice(1));
+        btn.className = p === periodo
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-white transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition';
+      });
+      renderHistorialAdmin();
     }
 
     function renderHistorialAdmin() {
       const cont = document.getElementById('listaHistorialAdmin');
-      if (!pedidos.length) {
-        cont.innerHTML = `<p class="text-xs text-zinc-500">Sin pedidos registrados.</p>`;
+      const resumen = document.getElementById('resumenHistorialPeriodo');
+      if (!cont) return;
+
+      const textosPeriodo = { dia: 'Hoy', semana: 'Esta Semana', mes: 'Este Mes', anio: 'Este Año' };
+      const fechaCorte = obtenerFechaCorte(periodoHistorialActivo);
+
+      const filtrados = pedidos.filter(p => new Date(p.creado_en) >= fechaCorte);
+      const sumaFiltrados = filtrados.filter(p => p.estado !== 'cancelado').reduce((acc, p) => acc + Number(p.total), 0);
+
+      if (resumen) {
+        resumen.textContent = `${textosPeriodo[periodoHistorialActivo]}: ${filtrados.length} pedidos • ${cop(sumaFiltrados)}`;
+      }
+
+      if (!filtrados.length) {
+        cont.innerHTML = `<div class="text-center py-8 bg-zinc-900/50 border border-zinc-800 rounded-2xl text-xs text-zinc-500">No hay pedidos registrados en este período (${textosPeriodo[periodoHistorialActivo]}).</div>`;
         return;
       }
-      cont.innerHTML = pedidos.slice(0, 40).map(p => `
-        <div class="bg-zinc-900 border border-zinc-800 p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
-          <div>
-            <p class="font-bold text-white">${p.codigo} • ${p.cliente_nombre} <span class="text-orange-400 uppercase">(${p.tipo_entrega})</span></p>
-            <p class="text-zinc-400">${(p.items || []).map(i => i.nombre).join(', ')}</p>
+
+      cont.innerHTML = filtrados.map(p => {
+        const fecha = new Date(p.creado_en);
+        const horaStr = fecha.toLocaleDateString('es-CO', { day: '2-digit', month: 'short' }) + ' ' + fecha.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+        const tipoLabel = p.tipo_entrega === 'mesa' ? `Mesa ${p.mesa_numero}` : (p.tipo_entrega === 'domicilio' ? 'Domicilio' : 'Para Llevar');
+
+        return `
+          <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="space-y-0.5">
+              <p class="font-bold text-white">
+                ${p.codigo} • ${p.cliente_nombre}
+                <span class="text-orange-400 uppercase ml-1">(${tipoLabel})</span>
+              </p>
+              <p class="text-zinc-400">${(p.items || []).map(i => i.nombre).join(', ')}</p>
+              <p class="text-[10px] text-zinc-500">${horaStr} • Pago: <span class="uppercase text-zinc-300 font-semibold">${p.metodo_pago}</span></p>
+            </div>
+            <div class="text-right">
+              <p class="font-extrabold text-sm text-white">${cop(p.total)}</p>
+              <span class="uppercase text-[10px] font-bold ${p.estado === 'entregado' ? 'text-emerald-400' : 'text-amber-400'}">${p.estado}</span>
+            </div>
           </div>
-          <div class="text-right">
-            <p class="font-extrabold text-white">${cop(p.total)}</p>
-            <span class="uppercase text-[10px] font-bold ${p.estado === 'entregado' ? 'text-emerald-400' : 'text-amber-400'}">${p.estado}</span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function toggleEstadoRestaurante() {
@@ -1667,7 +1752,7 @@
       if (!monto || monto < 5000) return alert('Ingresa un monto mínimo de $5.000.');
       await db.from('recargas').insert([{ cliente_telefono: clienteBilleteraActivo.telefono, monto, estado: 'pendiente' }]);
       document.getElementById('montoRecargaInput').value = '';
-      alert('Solicitud enviada. Transfiere por Nequi/Llave y el cajero aprobará tu saldo al instante.');
+      alert('Solicitud enviada. Transfiere por Nequi/TuLlave y el cajero aprobará tu saldo al instante.');
     }
 
     async function cargarRecargasAdmin() {
